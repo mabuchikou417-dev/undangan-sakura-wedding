@@ -1,0 +1,2170 @@
+/* =========================================================================
+   HARU NO SAKURA (春の桜) — Mobile-Only Luxury Wedding Design System
+   Fresh Spring Sakura Pink × Washi Ivory × Kyoto Champagne Gold × Islami
+   ========================================================================= */
+
+:root {
+  --bg-washi: #FFF9FB;
+  --bg-blush: #FFF0F5;
+  --bg-petal: #FDE4ED;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-solid: #FFFFFF;
+
+  --sakura-light: #FAD0DF;
+  --sakura-main: #E46893;
+  --sakura-deep: #B83B66;
+  --sakura-glow: rgba(228, 104, 147, 0.24);
+
+  --gold-light: #F3E2C6;
+  --gold-main: #C79452;
+  --gold-deep: #9B6C30;
+
+  --wakaba-green: #6D9B76;
+  --wakaba-soft: #E8F3EA;
+
+  --ink-primary: #2D1A22;
+  --ink-secondary: #5C3D49;
+  --ink-muted: #8B6876;
+
+  --border-sakura: rgba(228, 104, 147, 0.26);
+  --border-gold: rgba(199, 148, 82, 0.36);
+
+  --font-script: 'Great Vibes', cursive;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic: 'Amiri', serif;
+  --font-jp: 'Noto Serif JP', serif;
+
+  --shell-max: 430px;
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-arch: 220px 220px 26px 26px;
+  --shadow-soft: 0 12px 34px rgba(138, 55, 86, 0.09);
+  --shadow-elevated: 0 18px 44px rgba(120, 40, 70, 0.15);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: #F6DDE6;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  /* Ambient blurred sakura garden backdrop outside the mobile frame on wider screens */
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 210, 226, 0.9), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(247, 185, 207, 0.85), transparent 55%),
+    linear-gradient(160deg, #FCEBF1 0%, #F4D3E0 50%, #F9E5EC 100%);
+  background-attachment: fixed;
+}
+
+body.gate-locked {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+/* =========================================================================
+   MOBILE-ONLY SHELL CONTAINER (Max 430px)
+   ========================================================================= */
+#mobile-shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  position: relative;
+  background-color: var(--bg-washi);
+  /* Subtle Japanese Seigaiha (青海波 - wave of peace) watermark + Washi warmth */
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 222, 234, 0.65) 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23e46893' stroke-opacity='0.055' stroke-width='1'%3E%3Ccircle cx='28' cy='28' r='24'/%3E%3Ccircle cx='28' cy='28' r='17'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3Ccircle cx='0' cy='28' r='24'/%3E%3Ccircle cx='0' cy='28' r='17'/%3E%3Ccircle cx='56' cy='28' r='24'/%3E%3Ccircle cx='56' cy='28' r='17'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow: 0 0 70px rgba(102, 32, 58, 0.20);
+  overflow-x: hidden;
+  padding-bottom: 98px;
+}
+
+/* Interactive 60fps Sakura Petal Canvas Layer */
+#sakura-canvas {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--shell-max);
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 65;
+}
+
+/* Autoplay Story Progress Header */
+#autoplay-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--shell-max);
+  z-index: 120;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+#autoplay-progress-wrap.active {
+  opacity: 1;
+}
+
+#autoplay-progress-bar {
+  height: 3.5px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-main), var(--sakura-main), var(--sakura-deep));
+  box-shadow: 0 1px 8px var(--sakura-glow);
+  transition: width 0.25s linear;
+}
+
+.autoplay-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(45, 26, 34, 0.82);
+  backdrop-filter: blur(10px);
+  color: #FFF7FA;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* =========================================================================
+   3D JAPANESE SHOJI SLIDING DOORS COVER GATE (障子ゲート)
+   ========================================================================= */
+#shoji-gate {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--shell-max);
+  height: 100dvh;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: visibility 0.1s linear 1.3s;
+}
+
+#shoji-gate.is-open {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.shoji-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background-color: rgba(255, 249, 251, 0.94);
+  backdrop-filter: blur(10px);
+  /* Authentic Kumiko / Shoji wooden rice-paper lattice */
+  background-image:
+    linear-gradient(to right, rgba(199, 148, 82, 0.20) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(199, 148, 82, 0.20) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 50% 30%, rgba(255, 214, 228, 0.55), rgba(255, 248, 250, 0.96));
+  background-size: 54px 76px, 54px 76px, 100% 100%;
+  transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
+  z-index: 1;
+}
+
+.shoji-door-left {
+  left: 0;
+  border-right: 4px solid #C9985B;
+  box-shadow: 6px 0 24px rgba(92, 35, 58, 0.14);
+}
+
+.shoji-door-right {
+  right: 0;
+  border-left: 4px solid #C9985B;
+  box-shadow: -6px 0 24px rgba(92, 35, 58, 0.14);
+}
+
+/* Shoji wooden pull handles (Hikite 引手) */
+.shoji-door-left::after,
+.shoji-door-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 54px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #B58142, #E2BE87, #A47134);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.shoji-door-left::after {
+  right: 8px;
+}
+
+.shoji-door-right::after {
+  left: 8px;
+}
+
+#shoji-gate.is-open .shoji-door-left {
+  transform: translateX(-106%);
+}
+
+#shoji-gate.is-open .shoji-door-right {
+  transform: translateX(106%);
+}
+
+.gate-Sakura-top {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.96;
+  transition: transform 1.1s ease, opacity 0.8s ease;
+}
+
+#shoji-gate.is-open .gate-Sakura-top {
+  transform: translateY(-60px) scale(1.08);
+  opacity: 0;
+}
+
+.gate-center-card {
+  position: relative;
+  z-index: 3;
+  width: calc(100% - 36px);
+  max-height: 92dvh;
+  padding: 26px 20px 22px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(228, 104, 147, 0.32);
+  box-shadow:
+    0 20px 50px rgba(138, 50, 82, 0.16),
+    inset 0 0 0 5px rgba(255, 240, 245, 0.7);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+}
+
+#shoji-gate.is-open .gate-center-card {
+  transform: scale(0.88);
+  opacity: 0;
+}
+
+.jp-season-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFF0F5, #FDF4E7);
+  border: 1px solid var(--border-gold);
+  color: var(--sakura-deep);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* Marado (円窓) Circular Sakura Window Portrait */
+.marado-portrait-wrap {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  margin: 2px auto 14px;
+}
+
+.marado-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--gold-main);
+  animation: spinSlow 28s linear infinite;
+}
+
+.marado-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 24%;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 10px 26px rgba(184, 59, 102, 0.22);
+}
+
+.gate-sub {
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.gate-couple-names {
+  font-family: var(--font-script);
+  font-size: 2.95rem;
+  line-height: 1.15;
+  color: var(--sakura-deep);
+  margin: 4px 0 6px;
+  text-shadow: 0 2px 12px rgba(228, 104, 147, 0.18);
+}
+
+.gate-date-line {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--gold-deep);
+  margin-bottom: 14px;
+}
+
+/* Personalized Guest Greeting Card on Cover Gate */
+.gate-guest-box {
+  width: 100%;
+  background: linear-gradient(145deg, #FFF7FA 0%, #FFFDF9 100%);
+  border: 1px solid rgba(199, 148, 82, 0.35);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.gate-guest-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gate-guest-label {
+  font-size: 0.70rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+.gate-guest-name {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 2px 0;
+  word-wrap: break-word;
+}
+
+.gate-session-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--wakaba-green);
+  background: var(--wakaba-soft);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.gate-mini-qr {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-sakura);
+  background: #FFF;
+  padding: 2px;
+  cursor: pointer;
+}
+
+/* Tactile Mizuhiki Rose-Gold Open Invitation Button */
+.btn-open-invitation {
+  position: relative;
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #E86F9A 0%, #C84673 55%, #B83B66 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(184, 59, 102, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-open-invitation:active {
+  transform: scale(0.97);
+}
+
+.btn-open-invitation::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-20deg);
+  animation: shimmerSweep 3.2s infinite;
+}
+
+.gate-audio-hint {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-top: 9px;
+}
+
+/* =========================================================================
+   SHARED SECTION CHROME, WATERCOLOR FLORALS & MIZUHIKI DIVIDERS
+   ========================================================================= */
+.section-block {
+  position: relative;
+  padding: 46px 20px 28px;
+}
+
+.watercolor-arch-top {
+  width: 100%;
+  display: block;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-jp);
+  font-size: 0.72rem;
+  color: var(--sakura-deep);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 2.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.section-subtitle {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+/* Japanese Mizuhiki (水引) Auspicious Knot Divider */
+.mizuhiki-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px auto;
+  width: 82%;
+}
+
+.mizuhiki-divider::before,
+.mizuhiki-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold-main), var(--sakura-main), transparent);
+}
+
+.mizuhiki-knot-svg {
+  width: 34px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Washi Glass Card */
+.washi-card {
+  position: relative;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-sakura);
+  box-shadow: var(--shadow-soft);
+  padding: 24px 18px;
+  overflow: hidden;
+}
+
+.washi-card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: calc(var(--radius-lg) - 5px);
+  border: 1px solid rgba(199, 148, 82, 0.22);
+  pointer-events: none;
+}
+
+/* =========================================================================
+   01. HERO SECTION (春の祝祭)
+   ========================================================================= */
+.hero-section {
+  position: relative;
+  padding: 0 0 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #FFEFF5 0%, var(--bg-washi) 100%);
+}
+
+.hero-arch-frame {
+  position: relative;
+  margin: 16px 20px 0;
+  border-radius: var(--radius-arch);
+  overflow: hidden;
+  border: 3px solid #FFFFFF;
+  box-shadow:
+    0 18px 42px rgba(164, 56, 95, 0.18),
+    0 0 0 1.5px rgba(199, 148, 82, 0.42);
+  aspect-ratio: 3 / 4;
+}
+
+.hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transform: scale(1.02);
+  transition: transform 6s ease;
+}
+
+.hero-arch-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 240, 245, 0.08) 0%,
+    rgba(45, 26, 34, 0.04) 48%,
+    rgba(45, 26, 34, 0.76) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 26px 18px 22px;
+  color: #FFFFFF;
+}
+
+.hero-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #FFE3EE;
+  margin-bottom: 4px;
+}
+
+.hero-names {
+  font-family: var(--font-script);
+  font-size: 3.35rem;
+  line-height: 1.08;
+  color: #FFFFFF;
+  text-shadow: 0 3px 16px rgba(45, 26, 34, 0.45);
+}
+
+.hero-season-pill {
+  align-self: center;
+  margin-top: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #FFF9FB;
+}
+
+/* 3-Column Editorial Date Lockup (Inspired by sangmempelai Jawa-01, elevated) */
+.hero-date-lockup {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 24px 0;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-soft);
+}
+
+.date-col-side {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.date-col-center {
+  padding: 4px 16px;
+  border-left: 1.5px solid var(--border-sakura);
+  border-right: 1.5px solid var(--border-sakura);
+}
+
+.date-big-num {
+  font-family: var(--font-serif);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sakura-deep);
+}
+
+.date-year {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--gold-deep);
+}
+
+.hijri-caption {
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* =========================================================================
+   02. AYAT SUCI AL-QUR'AN (QS. AR-RUM: 21)
+   ========================================================================= */
+.arabic-calligraphy {
+  font-family: var(--font-arabic);
+  font-size: 1.42rem;
+  line-height: 2.1;
+  color: var(--ink-primary);
+  text-align: center;
+  direction: rtl;
+  margin-bottom: 14px;
+}
+
+.bismillah-title {
+  font-family: var(--font-arabic);
+  font-size: 1.65rem;
+  color: var(--sakura-deep);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.verse-translation {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.verse-ref {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--bg-blush);
+  color: var(--sakura-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* =========================================================================
+   03. PROFIL MEMPELAI (GROOM & BRIDE ARCH CARDS)
+   ========================================================================= */
+.couple-card {
+  text-align: center;
+  padding: 26px 18px 22px;
+}
+
+.couple-portrait-arch {
+  position: relative;
+  width: 176px;
+  height: 224px;
+  margin: 0 auto 16px;
+  border-radius: 120px 120px 24px 24px;
+  padding: 5px;
+  background: linear-gradient(160deg, var(--sakura-main), var(--gold-main), var(--sakura-light));
+  box-shadow: 0 14px 30px rgba(184, 59, 102, 0.18);
+}
+
+.couple-portrait-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 115px 115px 20px 20px;
+  border: 3px solid #FFFFFF;
+}
+
+.sakura-corner-badge {
+  position: absolute;
+  bottom: -8px;
+  right: -6px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.couple-script-nick {
+  font-family: var(--font-script);
+  font-size: 2.35rem;
+  color: var(--sakura-deep);
+  line-height: 1.1;
+}
+
+.couple-full-name {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 4px 0 8px;
+}
+
+.couple-parents {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.couple-parents strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.couple-bio-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  margin: 10px auto 12px;
+  max-width: 280px;
+}
+
+.ig-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFF0F5, #FFFFFF);
+  border: 1px solid var(--border-sakura);
+  color: var(--sakura-deep);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.ig-pill-link:active {
+  transform: scale(0.95);
+}
+
+.ampersand-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0;
+  font-family: var(--font-script);
+  font-size: 2.8rem;
+  color: var(--gold-main);
+}
+
+/* =========================================================================
+   04. LIVE COUNTDOWN & SAVE THE DATE
+   ========================================================================= */
+.countdown-banner {
+  background: linear-gradient(155deg, #432130 0%, #632C44 52%, #4A2334 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 26px 16px 22px;
+  text-align: center;
+  box-shadow: var(--shadow-elevated);
+  position: relative;
+  overflow: hidden;
+}
+
+.countdown-banner::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: calc(var(--radius-lg) - 6px);
+  border: 1px solid rgba(243, 226, 198, 0.28);
+  pointer-events: none;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.cd-box {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 205, 222, 0.28);
+  border-radius: 16px;
+  padding: 12px 4px;
+}
+
+.cd-num {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #FFD6E5;
+  line-height: 1;
+}
+
+.cd-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #F3E2C6;
+  margin-top: 5px;
+}
+
+.calendar-btn-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-sakura-gold {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 16px;
+  background: linear-gradient(135deg, #F3E2C6 0%, #D9A968 100%);
+  color: #2D1A22;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.btn-sakura-outline-light {
+  border: 1px solid rgba(255, 220, 232, 0.55);
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFF5F8;
+  border-radius: 999px;
+  padding: 10px 15px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================================
+   05. RANGKAIAN ACARA (AKAD & RESEPSI) + DRESSCODE + MAPS + LIVE STREAM
+   ========================================================================= */
+.event-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.event-card {
+  text-align: center;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6F9 100%);
+}
+
+.event-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg-petal);
+  color: var(--sakura-deep);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.event-title {
+  font-family: var(--font-script);
+  font-size: 2.35rem;
+  color: var(--sakura-deep);
+  margin: 6px 0 2px;
+}
+
+.event-jp-sub {
+  font-size: 0.72rem;
+  color: var(--gold-deep);
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+}
+
+.event-meta-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.event-date-text {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.event-time-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sakura-deep);
+  margin-top: 3px;
+}
+
+.event-venue-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.event-venue-address {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.btn-primary-sakura {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, var(--sakura-main), var(--sakura-deep));
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(184, 59, 102, 0.25);
+  transition: transform 0.18s ease;
+}
+
+.btn-primary-sakura:active {
+  transform: scale(0.96);
+}
+
+.btn-secondary-washi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--border-sakura);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #FFFFFF;
+  color: var(--sakura-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Interactive Dresscode Swatches */
+.swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 16px 0 10px;
+}
+
+.swatch-btn {
+  border: none;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.swatch-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12), 0 0 0 1.5px var(--border-gold);
+  transition: transform 0.2s ease;
+}
+
+.swatch-btn.active .swatch-circle {
+  transform: scale(1.15);
+  box-shadow: 0 6px 16px rgba(184, 59, 102, 0.3), 0 0 0 2px var(--sakura-deep);
+}
+
+.swatch-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.swatch-desc-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: var(--bg-blush);
+  color: var(--sakura-deep);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Map Frame */
+.map-frame-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-gold);
+  height: 210px;
+  margin: 14px 0;
+  background: #F6ECEF;
+}
+
+.map-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Live Stream Badge */
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E53935;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7);
+  animation: pulseRed 1.8s infinite;
+}
+
+/* =========================================================================
+   06. KISAH CINTA (SAKURA BLOOMING BRANCH TIMELINE)
+   ========================================================================= */
+.story-timeline {
+  position: relative;
+  padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.story-timeline::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  background: linear-gradient(180deg, var(--sakura-main), var(--gold-main), var(--sakura-light));
+  border-radius: 99px;
+}
+
+.story-item {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid var(--border-sakura);
+  border-radius: 20px;
+  padding: 16px 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.story-node {
+  position: absolute;
+  left: -28px;
+  top: 18px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFF0F5;
+  border: 2px solid var(--sakura-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  box-shadow: 0 2px 8px var(--sakura-glow);
+}
+
+.story-season {
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sakura-deep);
+}
+
+.story-heading {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 3px 0 6px;
+}
+
+.story-body {
+  font-size: 0.82rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+/* =========================================================================
+   07. GALERI MOMEN & LIGHTBOX TOUCH VIEWER
+   ========================================================================= */
+.gallery-featured {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 3px solid #FFFFFF;
+  box-shadow: var(--shadow-elevated);
+  margin-bottom: 12px;
+  background: #FCEBF1;
+}
+
+.gallery-featured img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease, transform 0.5s ease;
+  cursor: pointer;
+}
+
+.gallery-caption-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(45, 26, 34, 0.72);
+  backdrop-filter: blur(10px);
+  color: #FFF9FB;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gallery-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-nav-prev { left: 10px; }
+.gallery-nav-next { right: 10px; }
+
+.gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.gallery-thumb-btn {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  cursor: pointer;
+  background: #FFF;
+  opacity: 0.62;
+  transition: all 0.2s ease;
+}
+
+.gallery-thumb-btn.active {
+  border-color: var(--sakura-deep);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.gallery-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================================================
+   08. ADAB WALIMAH ISLAMI (6 ETIQUETTE CARDS)
+   ========================================================================= */
+.adab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.adab-item {
+  background: #FFFFFF;
+  border: 1px solid var(--border-sakura);
+  border-radius: 16px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.adab-icon {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 7px;
+  border-radius: 50%;
+  background: var(--bg-blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.adab-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.adab-desc {
+  font-size: 0.69rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* =========================================================================
+   09. SMART RSVP & INSTANT E-TICKET QR PASS
+   ========================================================================= */
+.form-group {
+  margin-bottom: 13px;
+  text-align: left;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 5px;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  border: 1.5px solid rgba(184, 59, 102, 0.25);
+  border-radius: 14px;
+  padding: 11px 13px;
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #A0828E;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--sakura-deep);
+  box-shadow: 0 0 0 3px rgba(228, 104, 147, 0.16);
+}
+
+.rsvp-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.rsvp-radio-card {
+  position: relative;
+  border: 1.5px solid var(--border-sakura);
+  border-radius: 14px;
+  padding: 11px 10px;
+  background: #FFFFFF;
+  text-align: center;
+  cursor: pointer;
+  font-size: 0.80rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.2s ease;
+}
+
+.rsvp-radio-card.selected {
+  background: linear-gradient(145deg, #FFF0F5, #FFE3EC);
+  border-color: var(--sakura-deep);
+  color: var(--sakura-deep);
+  box-shadow: 0 4px 12px var(--sakura-glow);
+}
+
+/* =========================================================================
+   10. AMPLOP DIGITAL (TABBED BANK CARDS + QRIS + KADO FISIK)
+   ========================================================================= */
+.gift-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg-blush);
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+.gift-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 9px 6px;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gift-tab-btn.active {
+  background: #FFFFFF;
+  color: var(--sakura-deep);
+  box-shadow: 0 3px 10px rgba(184, 59, 102, 0.12);
+}
+
+.gift-panel {
+  display: none;
+}
+
+.gift-panel.active {
+  display: block;
+  animation: fadeSlideUp 0.32s ease;
+}
+
+.bank-atm-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  color: #FFFFFF;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 26px rgba(138, 50, 82, 0.22);
+  overflow: hidden;
+  text-align: left;
+}
+
+.bank-atm-card::after {
+  content: "🌸";
+  position: absolute;
+  right: -8px;
+  bottom: -14px;
+  font-size: 5rem;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.atm-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.atm-bank-name {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.atm-chip {
+  width: 34px;
+  height: 25px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #FCE7B2, #C99846);
+  border: 1px solid rgba(255,255,255,0.6);
+}
+
+.atm-number {
+  font-family: 'Courier New', monospace;
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.atm-holder {
+  font-size: 0.78rem;
+  opacity: 0.94;
+  margin-bottom: 12px;
+}
+
+.btn-copy-rek {
+  border: none;
+  border-radius: 99px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================================
+   11. SAKURA EMA PRAYER WISHES WALL (UCAPAN & DOA + AAMIIN COUNTER)
+   ========================================================================= */
+.mood-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mood-pill {
+  border: 1px solid var(--border-sakura);
+  background: #FFFFFF;
+  color: var(--ink-secondary);
+  border-radius: 99px;
+  padding: 6px 11px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mood-pill.active {
+  background: var(--sakura-deep);
+  color: #FFFFFF;
+  border-color: var(--sakura-deep);
+}
+
+.wishes-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+
+.wish-stat-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-sakura);
+  border-radius: 14px;
+  padding: 9px 6px;
+  text-align: center;
+}
+
+.wish-stat-num {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--sakura-deep);
+}
+
+.wish-stat-lbl {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.wishes-feed {
+  max-height: 410px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-right: 3px;
+}
+
+.wishes-feed::-webkit-scrollbar {
+  width: 4px;
+}
+
+.wishes-feed::-webkit-scrollbar-thumb {
+  background: var(--sakura-light);
+  border-radius: 99px;
+}
+
+.ema-wish-card {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFF8FA 100%);
+  border: 1px solid var(--border-gold);
+  border-left: 4px solid var(--sakura-main);
+  border-radius: 16px;
+  padding: 13px 14px;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(138, 55, 86, 0.05);
+}
+
+.ema-wish-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ema-author {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink-primary);
+}
+
+.ema-attend-tag {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--wakaba-soft);
+  color: var(--wakaba-green);
+  margin-top: 2px;
+}
+
+.ema-mood-tag {
+  font-size: 0.66rem;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--bg-blush);
+  color: var(--sakura-deep);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ema-message {
+  font-size: 0.81rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  margin-bottom: 9px;
+}
+
+.ema-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.btn-aamiin {
+  border: 1px solid var(--border-sakura);
+  background: #FFF5F8;
+  color: var(--sakura-deep);
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 0.70rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s ease;
+}
+
+.btn-aamiin.liked {
+  background: var(--sakura-deep);
+  color: #FFFFFF;
+}
+
+/* =========================================================================
+   12. FLOATING MOBILE HUD: BOTTOM GLASS DOCK + RIGHT QUICK FABs
+   ========================================================================= */
+.bottom-glass-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(min(100vw, var(--shell-max)) - 24px);
+  z-index: 200;
+  background: rgba(45, 26, 34, 0.90);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(243, 226, 198, 0.28);
+  border-radius: 999px;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  box-shadow: 0 14px 34px rgba(45, 26, 34, 0.34);
+}
+
+.dock-item {
+  border: none;
+  background: transparent;
+  color: rgba(255, 240, 245, 0.72);
+  border-radius: 999px;
+  padding: 7px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-sans);
+  font-size: 0.63rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.22s ease;
+}
+
+.dock-icon {
+  font-size: 1.02rem;
+  line-height: 1;
+}
+
+.dock-item.active {
+  background: linear-gradient(135deg, var(--sakura-main), var(--sakura-deep));
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(228, 104, 147, 0.4);
+}
+
+/* Right-Edge Floating Micro-Controls */
+.floating-fab-stack {
+  position: fixed;
+  right: max(8px, calc(50vw - (var(--shell-max) / 2) + 8px));
+  bottom: 84px;
+  z-index: 195;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fab-btn {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 104, 147, 0.36);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  color: var(--sakura-deep);
+  box-shadow: 0 5px 14px rgba(92, 35, 58, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.fab-btn:active {
+  transform: scale(0.92);
+}
+
+.fab-btn.is-active {
+  background: linear-gradient(135deg, var(--sakura-main), var(--sakura-deep));
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+.fab-music.playing .music-disc-icon {
+  display: inline-block;
+  animation: spinSlow 4.5s linear infinite;
+}
+
+/* =========================================================================
+   13. BOTTOM-SHEET MODALS (QR CHECK-IN PASS, LIGHTBOX, WA LINK & EDIT STUDIO)
+   ========================================================================= */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--shell-max);
+  height: 100dvh;
+  background: rgba(34, 17, 25, 0.68);
+  backdrop-filter: blur(6px);
+  z-index: 950;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  animation: fadeIn 0.25s ease;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--bg-washi);
+  border-radius: 28px 28px 0 0;
+  padding: 18px 20px 30px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  animation: sheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 99px;
+  background: #DFC5CE;
+  margin: 0 auto 14px;
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sheet-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-petal);
+  color: var(--sakura-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* VIP Check-In E-Ticket Card */
+.eticket-card {
+  background: linear-gradient(160deg, #FFFFFF 0%, #FFF2F6 100%);
+  border: 1.5px solid var(--border-gold);
+  border-radius: 22px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.eticket-qr-box {
+  width: 190px;
+  height: 190px;
+  margin: 14px auto;
+  padding: 8px;
+  background: #FFFFFF;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-sakura);
+}
+
+/* Lightbox Modal */
+.lightbox-backdrop {
+  align-items: center;
+  padding: 16px;
+}
+
+.lightbox-inner {
+  width: 100%;
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.lightbox-inner img {
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 2px solid rgba(255,255,255,0.4);
+}
+
+/* Toast Notification */
+#sakura-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -20px);
+  z-index: 1100;
+  background: rgba(45, 26, 34, 0.94);
+  color: #FFF9FB;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  max-width: 380px;
+  text-align: center;
+}
+
+#sakura-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Scroll Reveal Choreography */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Keyframes */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmerSweep {
+  0% { left: -120%; }
+  45%, 100% { left: 140%; }
+}
+
+@keyframes pulseRed {
+  0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(229, 57, 53, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* =========================================================================
+   14. STUDIO PENGATURAN, UPLOAD FOTO (7+ SLOT) & INPUT DATA PENTING
+   ========================================================================= */
+.studio-sheet {
+  max-height: 93dvh;
+  padding: 16px 16px 34px;
+}
+
+.studio-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  background: var(--bg-blush);
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.studio-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 4px;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  line-height: 1.25;
+  transition: all 0.2s ease;
+}
+
+.studio-tab-btn.active {
+  background: linear-gradient(135deg, var(--sakura-main), var(--sakura-deep));
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(184, 59, 102, 0.25);
+}
+
+.studio-panel {
+  display: none;
+}
+
+.studio-panel.active {
+  display: block;
+  animation: fadeSlideUp 0.25s ease;
+}
+
+.studio-section-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-sakura);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.studio-section-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--sakura-deep);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-help-text {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  line-height: 1.48;
+  margin-bottom: 12px;
+}
+
+/* Photo Upload Cards Grid */
+.photo-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.photo-slot-card {
+  position: relative;
+  background: #FFF8FA;
+  border: 1.5px dashed rgba(228, 104, 147, 0.45);
+  border-radius: 16px;
+  padding: 8px;
+  text-align: center;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.photo-slot-card.has-custom {
+  border-style: solid;
+  border-color: var(--wakaba-green);
+  background: #F8FCF9;
+}
+
+.photo-slot-preview-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #F5E1E8;
+  margin-bottom: 7px;
+}
+
+.photo-slot-preview-wrap.square {
+  aspect-ratio: 1 / 1;
+}
+
+.photo-slot-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-slot-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(45, 26, 34, 0.78);
+  color: #FFFFFF;
+  font-size: 0.60rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.photo-slot-custom-tag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--wakaba-green);
+  color: #FFFFFF;
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 99px;
+}
+
+.photo-slot-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 6px;
+}
+
+.photo-slot-actions {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.btn-upload-pick {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 8px;
+  background: linear-gradient(135deg, var(--sakura-main), var(--sakura-deep));
+  color: #FFFFFF;
+  font-size: 0.70rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-upload-reset {
+  border: 1px solid var(--border-sakura);
+  border-radius: 10px;
+  padding: 7px 8px;
+  background: #FFFFFF;
+  color: var(--ink-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wa-guest-item {
+  background: #FFF7FA;
+  border: 1px solid var(--border-sakura);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wa-guest-name {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.wa-guest-btns {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn-mini-action {
+  border: none;
+  border-radius: 99px;
+  padding: 6px 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-wa-green {
+  background: #25D366;
+  color: #FFFFFF;
+}
+
+.btn-copy-mini {
+  background: #FFFFFF;
+  border: 1px solid var(--border-sakura);
+  color: var(--sakura-deep);
+}
+
+/* Top Floating Owner Setup Pill (Visible on Cover Gate & Inside App for Owner, Hidden for Guests) */
+.owner-studio-pill {
+  position: fixed;
+  top: 12px;
+  right: max(10px, calc(50vw - (var(--shell-max) / 2) + 10px));
+  z-index: 860;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgba(45, 26, 34, 0.86);
+  backdrop-filter: blur(10px);
+  color: #FFF9FB;
+  font-family: var(--font-sans);
+  font-size: 0.69rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(45, 26, 34, 0.24);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.owner-studio-pill:active {
+  transform: scale(0.95);
+}
+
+.owner-studio-pill.guest-hidden {
+  display: none;
+}

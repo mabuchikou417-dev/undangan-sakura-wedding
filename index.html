@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF0F5" />
+  <title>The Wedding of Rizky &amp; Aulia — Haru no Sakura • 春の桜</title>
+  <meta name="description" content="Undangan Pernikahan Digital Musim Semi Sakura Jepang — Mohon doa restu dan kehadiran Bapak/Ibu/Saudara/i." />
+
+  <!-- Google Fonts: Romantic Script, Editorial Serif, Crisp Sans, Classical Arabic & Japanese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Noto+Serif+JP:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="gate-locked">
+
+  <!-- Toast Notification -->
+  <div id="sakura-toast" role="status" aria-live="polite">Berhasil disalin 🌸</div>
+
+  <!-- Interactive 60fps 3D Sakura Petals Canvas -->
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <!-- Autoplay Story Progress Bar (Upgraded SangMempelai Autoplay Engine) -->
+  <div id="autoplay-progress-wrap">
+    <div id="autoplay-progress-bar"></div>
+    <div class="autoplay-pill-badge">
+      <span>🌸</span>
+      <span id="autoplay-status-text">Mode Story Musim Semi Aktif • Sentuh layar untuk jeda</span>
+    </div>
+  </div>
+
+  <!-- Quick Studio Pill for Owner (Upload Foto & Input Info Penting) -->
+  <button type="button" id="btn-open-studio-top" class="owner-studio-pill" title="Upload Foto & Edit Informasi Penting">
+    <span>📸</span>
+    <span>Atur Foto &amp; Info</span>
+  </button>
+
+  <!-- =====================================================================
+       3D JAPANESE SHOJI SLIDING DOORS COVER GATE (障子カバーゲート)
+       ===================================================================== -->
+  <div id="shoji-gate" role="dialog" aria-modal="true" aria-label="Sampul Undangan Pernikahan">
+    <div class="shoji-door shoji-door-left"></div>
+    <div class="shoji-door shoji-door-right"></div>
+
+    <img src="assets/images/sakura-branches.jpg" alt="" class="gate-Sakura-top" />
+
+    <div class="gate-center-card">
+      <div class="jp-season-tag" id="gate-season-tag">春の桜 • HARU NO SAKURA</div>
+
+      <div class="marado-portrait-wrap">
+        <div class="marado-ring"></div>
+        <img id="gate-couple-photo" src="assets/images/hero-couple.jpg" alt="Foto Mempelai" class="marado-portrait" />
+      </div>
+
+      <p class="gate-sub">The Wedding Of</p>
+      <h1 class="gate-couple-names" id="gate-couple-names">Rizky &amp; Aulia</h1>
+      <p class="gate-date-line" id="gate-date-line">Ahad • 18 . 04 . 2027</p>
+
+      <!-- Personalized Guest Greeting + Inline Mini Check-In QR -->
+      <div class="gate-guest-box">
+        <div class="gate-guest-info">
+          <p class="gate-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+          <p class="gate-guest-name" id="gate-guest-name">Tamu Kehormatan</p>
+          <span class="gate-session-pill" id="gate-guest-session">🌸 Tamu Undangan Spesial</span>
+        </div>
+        <div class="gate-mini-qr" id="gate-mini-qr" title="Ketuk untuk lihat E-Ticket QR"></div>
+      </div>
+
+      <button type="button" id="btn-open-gate" class="btn-open-invitation">
+        <span>🌸</span>
+        <span>Buka Undangan</span>
+      </button>
+      <p class="gate-audio-hint">✨ Disertai alunan instrumen musim semi &amp; kelopak sakura interaktif</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN MOBILE-ONLY INVITATION CONTAINER (MAX-WIDTH 430PX)
+       ===================================================================== -->
+  <main id="mobile-shell">
+
+    <!-- 01. HERO SECTION -->
+    <section id="sec-home" class="hero-section" data-story-step="0">
+      <img src="assets/images/sakura-branches.jpg" alt="" class="watercolor-arch-top" />
+
+      <div class="hero-arch-frame">
+        <img id="hero-main-photo" src="assets/images/hero-couple.jpg" alt="Mempelai di bawah pohon Sakura" class="hero-arch-img" />
+        <div class="hero-arch-overlay">
+          <p class="hero-kicker">Walimatul 'Ursy • The Wedding Of</p>
+          <h2 class="hero-names" id="hero-couple-names">Rizky &amp; Aulia</h2>
+          <div class="hero-season-pill" id="hero-hashtag">#RizkyAuliaHaruNoSakura</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Date Lockup -->
+      <div class="hero-date-lockup reveal-on-scroll">
+        <div class="date-col-side" id="hero-day-name">Ahad</div>
+        <div class="date-col-center">
+          <div class="date-big-num" id="hero-day-num">18</div>
+          <div class="date-year" id="hero-year">2027</div>
+        </div>
+        <div class="date-col-side" id="hero-month-name">April</div>
+      </div>
+      <p class="hijri-caption" id="hero-hijri-date">11 Dzulqaidah 1448 H • Musim Semi penuh keberkahan</p>
+    </section>
+
+    <!-- 02. AYAT SUCI AL-QUR'AN (QS. AR-RUM: 21) -->
+    <section id="sec-ayat" class="section-block" data-story-step="1">
+      <div class="washi-card reveal-on-scroll" style="text-align: center;">
+        <div class="section-kicker">🌸 Ayat Suci Pernikahan • 愛と慈悲</div>
+
+        <div class="bismillah-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+        <p class="arabic-calligraphy">
+          وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ
+        </p>
+
+        <div class="mizuhiki-divider">
+          <svg class="mizuhiki-knot-svg" viewBox="0 0 60 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 14C14 14 18 4 26 4C33 4 33 24 26 24C19 24 24 14 36 14" stroke="#E46893" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M56 14C46 14 42 24 34 24C27 24 27 4 34 4C41 4 36 14 24 14" stroke="#C79452" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <p class="verse-translation">
+          “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.”
+        </p>
+        <span class="verse-ref">QS. Ar-Rum : 21</span>
+      </div>
+    </section>
+
+    <!-- 03. PROFIL MEMPELAI (MEMPELAI PRIA & WANITA) -->
+    <section id="sec-mempelai" class="section-block" data-story-step="2">
+      <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">新郎新婦 • Sang Mempelai</span>
+        <h2 class="section-title">Assalamu’alaikum Wr. Wb.</h2>
+        <p class="section-subtitle">
+          Maha Suci Allah SWT yang telah mempertemukan dua hati seperti mekarnya sakura di awal musim semi. Dengan segala kerendahan hati, kami bermaksud mengundang Bapak/Ibu/Saudara/i pada pernikahan kami:
+        </p>
+      </div>
+
+      <!-- Groom Card -->
+      <div class="washi-card couple-card reveal-on-scroll">
+        <div class="couple-portrait-arch">
+          <img id="groom-photo" src="assets/images/groom-portrait.jpg" alt="Foto Mempelai Pria" />
+          <div class="sakura-corner-badge">🌸</div>
+        </div>
+        <p class="couple-script-nick" id="groom-short-name">Rizky</p>
+        <h3 class="couple-full-name" id="groom-full-name">Muhammad Rizky Pratama, S.T.</h3>
+        <p class="couple-parents" id="groom-parents">
+          Putra Pertama dari<br />
+          <strong>Bapak H. Hendra Wijaya</strong> &amp; <strong>Ibu Hj. Ratna Kusumawati</strong>
+        </p>
+        <p class="couple-bio-quote" id="groom-bio">“Tenang seperti angin pagi musim semi, teguh dalam doa dan ikhtiar.”</p>
+        <a id="groom-ig-link" href="https://instagram.com" target="_blank" rel="noopener" class="ig-pill-link">
+          <span>📷</span>
+          <span id="groom-ig-handle">@rizkypratama</span>
+        </a>
+      </div>
+
+      <div class="ampersand-ornament">&amp;</div>
+
+      <!-- Bride Card -->
+      <div class="washi-card couple-card reveal-on-scroll">
+        <div class="couple-portrait-arch">
+          <img id="bride-photo" src="assets/images/bride-portrait.jpg" alt="Foto Mempelai Wanita" />
+          <div class="sakura-corner-badge">🌷</div>
+        </div>
+        <p class="couple-script-nick" id="bride-short-name">Aulia</p>
+        <h3 class="couple-full-name" id="bride-full-name">dr. Aulia Zahra Maharani</h3>
+        <p class="couple-parents" id="bride-parents">
+          Putri Kedua dari<br />
+          <strong>Bapak Drs. H. Ahmad Fauzi</strong> &amp; <strong>Ibu Hj. Siti Nurhaliza</strong>
+        </p>
+        <p class="couple-bio-quote" id="bride-bio">“Lembut bagai kelopak sakura yang mekar membawa keteduhan dan syukur.”</p>
+        <a id="bride-ig-link" href="https://instagram.com" target="_blank" rel="noopener" class="ig-pill-link">
+          <span>📷</span>
+          <span id="bride-ig-handle">@auliazahra</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 04. COUNTDOWN TIMER & SAVE THE DATE -->
+    <section id="sec-countdown" class="section-block" data-story-step="3">
+      <div class="countdown-banner reveal-on-scroll">
+        <span class="section-kicker" style="color: #FFD6E5;">春の約束 • Menuju Hari Bahagia</span>
+        <h2 class="section-title" style="color: #FFFFFF; margin-top: 2px;">Menghitung Hari</h2>
+        <p style="font-size: 0.78rem; color: #F9DCE7; margin-top: 4px;">
+          Semoga Allah SWT memudahkan setiap langkah hingga hari yang dinantikan tiba
+        </p>
+
+        <div class="countdown-grid">
+          <div class="cd-box">
+            <div class="cd-num" id="cd-days">00</div>
+            <div class="cd-label">Hari</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cd-hours">00</div>
+            <div class="cd-label">Jam</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cd-mins">00</div>
+            <div class="cd-label">Menit</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cd-secs">00</div>
+            <div class="cd-label">Detik</div>
+          </div>
+        </div>
+
+        <div class="calendar-btn-row">
+          <a id="btn-google-cal" href="#" target="_blank" rel="noopener" class="btn-sakura-gold">
+            <span>📅</span>
+            <span>Simpan Google Kalender</span>
+          </a>
+          <button type="button" id="btn-ics-cal" class="btn-sakura-outline-light">
+            <span>🍎</span>
+            <span>Unduh Pengingat (.ics)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. RANGKAIAN ACARA (AKAD NIKAH & RESEPSI + DRESSCODE + MAPS + LIVE STREAMING) -->
+    <section id="sec-acara" class="section-block" data-story-step="4">
+      <img src="assets/images/sakura-branches.jpg" alt="" class="watercolor-arch-top" style="margin-bottom: 10px; border-radius: 16px;" />
+
+      <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">式次第 • Rangkaian Acara</span>
+        <h2 class="section-title">Waktu &amp; Tempat</h2>
+        <p class="section-subtitle">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.</p>
+      </div>
+
+      <div id="events-container" class="event-stack"></div>
+
+      <!-- Interactive Spring Sakura Dresscode Palette -->
+      <div class="washi-card reveal-on-scroll" style="margin-top: 18px; text-align: center;">
+        <span class="section-kicker">装い • Nuansa Busana Musim Semi</span>
+        <h3 class="section-title" style="font-size: 1.55rem;">Inspirasi Warna Busana</h3>
+        <p class="section-subtitle" id="dresscode-note" style="font-size: 0.78rem;"></p>
+
+        <div class="swatch-row" id="dresscode-swatches"></div>
+        <div class="swatch-desc-pill" id="dresscode-active-desc">Sakura Blush — Pink lembut kelopak sakura segar</div>
+      </div>
+
+      <!-- Denah Lokasi & Interactive Map -->
+      <div class="washi-card reveal-on-scroll" style="margin-top: 18px; text-align: center;">
+        <span class="section-kicker">地図 • Denah Lokasi</span>
+        <h3 class="section-title" style="font-size: 1.6rem;">Peta Menuju Lokasi</h3>
+        <p class="section-subtitle" id="map-venue-label" style="font-size: 0.80rem; font-weight: 600;"></p>
+
+        <div class="map-frame-wrap">
+          <iframe id="venue-map-iframe" title="Peta Lokasi Pernikahan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <a id="btn-main-maps" href="#" target="_blank" rel="noopener" class="btn-primary-sakura">
+            <span>📍</span>
+            <span>Buka Navigasi Google Maps</span>
+          </a>
+          <button type="button" id="btn-copy-venue-addr" class="btn-secondary-washi">
+            <span>📋</span>
+            <span>Salin Alamat</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Streaming Virtual Card -->
+      <div id="livestream-card" class="washi-card reveal-on-scroll" style="margin-top: 18px; text-align: center;">
+        <div style="display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 99px; background: #FFEBEE; color: #C62828; font-size: 0.68rem; font-weight: 700; margin-bottom: 8px;">
+          <span class="live-pulse-dot"></span>
+          <span>LIVE STREAMING VIRTUAL</span>
+        </div>
+        <h3 class="section-title" style="font-size: 1.55rem;">Menyaksikan dari Kejauhan</h3>
+        <p class="section-subtitle" style="font-size: 0.79rem;">
+          Bagi kerabat &amp; sahabat yang berhalangan hadir secara langsung, tetap dapat mengikuti khidmatnya prosesi Akad Nikah secara virtual:
+        </p>
+        <p id="livestream-time" style="font-size: 0.80rem; font-weight: 700; color: var(--sakura-deep); margin: 10px 0 14px;"></p>
+        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <a id="btn-ig-live" href="#" target="_blank" rel="noopener" class="btn-primary-sakura">
+            <span>📱</span>
+            <span>Instagram Live</span>
+          </a>
+          <a id="btn-yt-live" href="#" target="_blank" rel="noopener" class="btn-secondary-washi">
+            <span>▶️</span>
+            <span>YouTube Live</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. KISAH CINTA (OUR LOVE STORY — MUSIM DEMI MUSIM) -->
+    <section id="sec-story" class="section-block" data-story-step="5">
+      <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">愛の物語 • Perjalanan Cinta</span>
+        <h2 class="section-title">Musim Demi Musim</h2>
+        <p class="section-subtitle">Setiap pertemuan yang digariskan-Nya memiliki musim terbaik untuk mekar.</p>
+      </div>
+
+      <div id="story-timeline" class="story-timeline reveal-on-scroll"></div>
+    </section>
+
+    <!-- 07. GALERI MOMEN (MEMORABLE MOMENTS + TOUCH LIGHTBOX) -->
+    <section id="sec-galeri" class="section-block" data-story-step="6">
+      <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">思い出 • Memorable Moments</span>
+        <h2 class="section-title">Galeri Kebahagiaan</h2>
+        <p class="section-subtitle">Ketuk foto untuk melihat tampilan penuh, atau unggah foto Anda sendiri lewat tombol <strong>Atur Foto &amp; Info</strong>.</p>
+      </div>
+
+      <div class="reveal-on-scroll">
+        <div class="gallery-featured" id="gallery-stage">
+          <img id="gallery-active-img" src="assets/images/hero-couple.jpg" alt="Galeri Pernikahan" />
+          <button type="button" class="gallery-nav-btn gallery-nav-prev" id="gallery-prev" aria-label="Foto sebelumnya">‹</button>
+          <button type="button" class="gallery-nav-btn gallery-nav-next" id="gallery-next" aria-label="Foto berikutnya">›</button>
+          <div class="gallery-caption-bar">
+            <span id="gallery-active-caption">Di bawah mekarnya kelopak sakura musim semi</span>
+            <span id="gallery-counter" style="font-weight: 700; color: #FFD6E5;">1/5</span>
+          </div>
+        </div>
+
+        <div class="gallery-thumbs" id="gallery-thumbs"></div>
+      </div>
+    </section>
+
+    <!-- 08. DOA PENGANTIN & ADAB WALIMAH ISLAMI -->
+    <section id="sec-adab" class="section-block" data-story-step="7">
+      <div class="washi-card reveal-on-scroll" style="text-align: center;">
+        <span class="section-kicker">祝福の祈り • Doa Untuk Pengantin</span>
+        <h2 class="section-title" style="margin-bottom: 12px;">Doa Keberkahan</h2>
+
+        <p class="arabic-calligraphy" style="font-size: 1.5rem;">
+          بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+        </p>
+        <p class="verse-translation" style="font-size: 0.95rem;">
+          “Semoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta mengumpulkan kalian berdua dalam kebaikan.”
+        </p>
+        <span class="verse-ref">HR. Abu Dawud No. 2130</span>
+
+        <div class="mizuhiki-divider" style="margin: 20px auto 14px;">
+          <span style="font-size: 1.05rem;">🌸</span>
+        </div>
+
+        <h3 class="section-title" style="font-size: 1.45rem;">Adab Walimah</h3>
+        <p class="section-subtitle" style="font-size: 0.76rem;">Demi keberkahan acara bersama, kami menghimbau dengan penuh hormat:</p>
+
+        <div class="adab-grid">
+          <div class="adab-item">
+            <div class="adab-icon">🤲</div>
+            <div class="adab-title">Mendoakan Pengantin</div>
+            <div class="adab-desc">Menghadiri undangan dengan niat ibadah &amp; mendoakan keberkahan</div>
+          </div>
+          <div class="adab-item">
+            <div class="adab-icon">👗</div>
+            <div class="adab-title">Busana Sopan &amp; Santun</div>
+            <div class="adab-desc">Mengenakan pakaian rapi, sopan, dan menutup aurat</div>
+          </div>
+          <div class="adab-item">
+            <div class="adab-icon">🕌</div>
+            <div class="adab-title">Menjaga Waktu Shalat</div>
+            <div class="adab-desc">Tersedia musholla nyaman di area gedung acara</div>
+          </div>
+          <div class="adab-item">
+            <div class="adab-icon">🍵</div>
+            <div class="adab-title">Adab Makan &amp; Minum</div>
+            <div class="adab-desc">Menikmati hidangan dengan tangan kanan sambil duduk (sunnah)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. KONFIRMASI KEHADIRAN (SMART RSVP + E-TICKET QR PASS) -->
+    <section id="sec-rsvp" class="section-block" data-story-step="8">
+      <div class="washi-card reveal-on-scroll">
+        <div class="section-header" style="margin-bottom: 16px;">
+          <span class="section-kicker">ご出席確認 • Konfirmasi Kehadiran</span>
+          <h2 class="section-title">RSVP &amp; E-Ticket Tamu</h2>
+          <p class="section-subtitle">Mohon konfirmasi kehadiran Anda untuk membantu kami mempersiapkan penyambutan terbaik.</p>
+        </div>
+
+        <form id="rsvp-form">
+          <div class="form-group">
+            <label class="form-label" for="rsvp-name">Nama Lengkap Tamu *</label>
+            <input type="text" id="rsvp-name" class="form-input" placeholder="Contoh: Bpk. Ahmad & Ibu Sarah" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Kehadiran *</label>
+            <div class="rsvp-choice-grid" id="rsvp-status-choices">
+              <div class="rsvp-radio-card selected" data-value="InsyaAllah Hadir">🌸 InsyaAllah Hadir</div>
+              <div class="rsvp-radio-card" data-value="Berhalangan / Doa">🤲 Berhalangan Hadir</div>
+            </div>
+            <input type="hidden" id="rsvp-status" value="InsyaAllah Hadir" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="rsvp-pax">Jumlah Tamu</label>
+              <select id="rsvp-pax" class="form-select">
+                <option value="1 Orang">1 Orang</option>
+                <option value="2 Orang" selected>2 Orang (Berpasangan)</option>
+                <option value="3 Orang">3 Orang (Keluarga)</option>
+                <option value="4 Orang">4 Orang (Keluarga)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rsvp-session">Sesi Kehadiran</label>
+              <select id="rsvp-session" class="form-select">
+                <option value="Resepsi (11.00 - 14.00)">Resepsi Utama</option>
+                <option value="Akad Nikah (08.00 - 10.00)">Akad Nikah</option>
+                <option value="Akad & Resepsi">Akad &amp; Resepsi</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-open-invitation" style="margin-top: 4px;">
+            <span>✨</span>
+            <span>Kirim Konfirmasi &amp; Buka QR Pass</span>
+          </button>
+        </form>
+
+        <div id="rsvp-saved-banner" style="display: none; margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--wakaba-soft); border: 1px solid var(--wakaba-green); text-align: center;">
+          <p style="font-size: 0.78rem; font-weight: 700; color: #2E5B36;" id="rsvp-saved-text"></p>
+          <button type="button" id="btn-show-qr-after-rsvp" class="btn-secondary-washi" style="margin-top: 8px;">
+            <span>🎫</span>
+            <span>Lihat &amp; Unduh Kartu Check-In QR</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. AMPLOP DIGITAL & TANDA KASIH (WEDDING GIFT) -->
+    <section id="sec-gift" class="section-block" data-story-step="9">
+      <div class="washi-card reveal-on-scroll" style="text-align: center;">
+        <span class="section-kicker">ご祝儀 • Tanda Kasih</span>
+        <h2 class="section-title">Amplop Digital</h2>
+        <p class="section-subtitle" style="margin-bottom: 16px;">
+          Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila ingin memberikan tanda kasih secara digital maupun fisik, dapat melalui fitur berikut:
+        </p>
+
+        <div class="gift-tabs">
+          <button type="button" class="gift-tab-btn active" data-gift-tab="bank">💳 Rekening</button>
+          <button type="button" class="gift-tab-btn" data-gift-tab="qris">📱 Scan QRIS</button>
+          <button type="button" class="gift-tab-btn" data-gift-tab="fisik">🎁 Kado Fisik</button>
+        </div>
+
+        <!-- Tab 1: Bank Cards -->
+        <div id="gift-panel-bank" class="gift-panel active">
+          <div id="bank-cards-container"></div>
+        </div>
+
+        <!-- Tab 2: QRIS -->
+        <div id="gift-panel-qris" class="gift-panel">
+          <div style="background: #FFFFFF; border: 1.5px solid var(--border-gold); border-radius: 20px; padding: 18px;">
+            <p style="font-weight: 700; font-size: 0.86rem; color: var(--ink-primary); margin-bottom: 10px;" id="qris-title-text">QRIS All Payment</p>
+            <div id="qris-box" style="width: 200px; height: 200px; margin: 0 auto 10px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-sakura); padding: 6px; background: #FFF;"></div>
+            <p style="font-size: 0.73rem; color: var(--ink-muted);">Mendukung Mobile Banking, GoPay, OVO, DANA, ShopeePay &amp; LinkAja</p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Physical Gift Address -->
+        <div id="gift-panel-fisik" class="gift-panel">
+          <div style="background: #FFFFFF; border: 1.5px solid var(--border-sakura); border-radius: 20px; padding: 18px; text-align: left;">
+            <p style="font-size: 0.72rem; font-weight: 700; color: var(--sakura-deep); text-transform: uppercase; letter-spacing: 0.08em;">Alamat Pengiriman Kado</p>
+            <p style="font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; margin: 4px 0 2px;" id="gift-recipient-name"></p>
+            <p style="font-size: 0.80rem; font-weight: 600; color: var(--ink-secondary); margin-bottom: 8px;" id="gift-recipient-phone"></p>
+            <p style="font-size: 0.80rem; line-height: 1.55; color: var(--ink-secondary); margin-bottom: 14px;" id="gift-recipient-addr"></p>
+            <button type="button" id="btn-copy-gift-addr" class="btn-primary-sakura" style="width: 100%;">
+              <span>📋</span>
+              <span>Salin Alamat Pengiriman Kado</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. UCAPAN & DOA RESTU (SAKURA EMA PRAYER CARDS + LIVE AAMIIN COUNTER) -->
+    <section id="sec-ucapan" class="section-block" data-story-step="10">
+      <div class="washi-card reveal-on-scroll">
+        <div class="section-header" style="margin-bottom: 14px;">
+          <span class="section-kicker">絵馬の祈り • Kartu Doa Musim Semi</span>
+          <h2 class="section-title">Ucapan &amp; Doa Restu</h2>
+          <p class="section-subtitle">Tuliskan doa terbaik Anda pada kartu kelopak sakura di bawah ini.</p>
+        </div>
+
+        <form id="wish-form">
+          <div class="form-group">
+            <label class="form-label" for="wish-name">Nama Anda *</label>
+            <input type="text" id="wish-name" class="form-input" placeholder="Tulis nama Anda..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pilih Stiker Doa Musim Semi</label>
+            <div class="mood-pills" id="wish-mood-pills">
+              <button type="button" class="mood-pill active" data-mood="🌸 Barakallah">🌸 Barakallah</button>
+              <button type="button" class="mood-pill" data-mood="🤲 Sakinah Mawaddah">🤲 Sakinah Mawaddah</button>
+              <button type="button" class="mood-pill" data-mood="✨ Bahagia Selalu">✨ Bahagia Selalu</button>
+              <button type="button" class="mood-pill" data-mood="💐 Selamat Berbahagia">💐 Selamat Berbahagia</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wish-attendance">Status Kehadiran</label>
+            <select id="wish-attendance" class="form-select">
+              <option value="InsyaAllah Hadir">InsyaAllah Hadir</option>
+              <option value="Hadir Virtual / Doa">Hadir Virtual / Kirim Doa</option>
+              <option value="Masih Dikonfirmasi">Masih Dikonfirmasi</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wish-message">Ucapan &amp; Doa Restu *</label>
+            <textarea id="wish-message" rows="3" class="form-textarea" placeholder="Semoga menjadi keluarga sakinah, mawaddah, warahmah..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary-sakura" style="width: 100%; padding: 13px;">
+            <span>🌸</span>
+            <span>Gantungkan Kartu Doa &amp; Ucapan</span>
+          </button>
+        </form>
+
+        <!-- Summary Counter -->
+        <div class="wishes-stats-bar">
+          <div class="wish-stat-box">
+            <div class="wish-stat-num" id="stat-total-wishes">0</div>
+            <div class="wish-stat-lbl">Kartu Doa</div>
+          </div>
+          <div class="wish-stat-box">
+            <div class="wish-stat-num" id="stat-hadir-count">0</div>
+            <div class="wish-stat-lbl">InsyaAllah Hadir</div>
+          </div>
+          <div class="wish-stat-box">
+            <div class="wish-stat-num" id="stat-total-aamiin">0</div>
+            <div class="wish-stat-lbl">Total Aamiin</div>
+          </div>
+        </div>
+
+        <!-- Scrollable Live Wishes Feed -->
+        <div id="wishes-feed" class="wishes-feed"></div>
+      </div>
+    </section>
+
+    <!-- 12. TURUT MENGUNDANG, IG FILTER & PENUTUP -->
+    <section id="sec-penutup" class="section-block" data-story-step="11">
+      <!-- Turut Mengundang -->
+      <div class="washi-card reveal-on-scroll" style="margin-bottom: 18px; text-align: center;">
+        <span class="section-kicker">ご家族 • Keluarga Besar</span>
+        <h3 class="section-title" style="font-size: 1.55rem; margin-bottom: 10px;">Turut Mengundang</h3>
+        <ul id="turut-list" style="list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 0.80rem; color: var(--ink-secondary);"></ul>
+      </div>
+
+      <!-- Closing Sakura Card -->
+      <div class="washi-card reveal-on-scroll" style="text-align: center; background: linear-gradient(180deg, #FFF5F8 0%, #FFFFFF 100%);">
+        <div class="marado-portrait-wrap" style="width: 124px; height: 124px; margin-bottom: 14px;">
+          <div class="marado-ring"></div>
+          <img id="closing-couple-photo" src="assets/images/hero-couple.jpg" alt="Mempelai" class="marado-portrait" />
+        </div>
+
+        <p style="font-size: 0.83rem; line-height: 1.65; color: var(--ink-secondary); margin-bottom: 12px;">
+          Merupakan suatu kebahagiaan dan kehormatan yang tiada terkira apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu kepada kedua mempelai.
+        </p>
+        <p style="font-family: var(--font-serif); font-weight: 700; font-size: 1rem; color: var(--ink-primary);">
+          Jazakumullahu Khairan Katsiran<br />
+          Wassalamu’alaikum Warahmatullahi Wabarakatuh
+        </p>
+
+        <div class="mizuhiki-divider"><span>🌸</span></div>
+
+        <p style="font-size: 0.76rem; color: var(--ink-muted);">Kami yang berbahagia,</p>
+        <h2 class="gate-couple-names" id="closing-couple-names" style="font-size: 2.6rem; margin-top: 4px;">Rizky &amp; Aulia</h2>
+        <p style="font-size: 0.75rem; color: var(--ink-secondary);">Beserta Keluarga Besar Kedua Mempelai</p>
+
+        <div style="margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--border-sakura); font-size: 0.68rem; color: var(--ink-muted);">
+          <p>Haru no Sakura • 春の桜 — Mobile Digital Wedding Experience</p>
+          <button type="button" id="btn-footer-open-studio" style="margin-top: 8px; border: none; background: none; color: var(--sakura-deep); font-size: 0.70rem; font-weight: 700; text-decoration: underline; cursor: pointer;">
+            ⚙️ Buka Studio Upload Foto &amp; Pengaturan Undangan
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PERSISTENT MOBILE HUD: RIGHT FLOATING FABS & BOTTOM GLASS DOCK
+       ===================================================================== -->
+  <div class="floating-fab-stack">
+    <button type="button" id="fab-studio" class="fab-btn" title="Upload Foto & Input Informasi Penting" aria-label="Pengaturan Foto dan Data">
+      <span>📸</span>
+    </button>
+    <button type="button" id="fab-qr" class="fab-btn" title="Kartu Check-In QR Tamu" aria-label="Kartu Check-In QR">
+      <span>🎫</span>
+    </button>
+    <button type="button" id="fab-autoplay" class="fab-btn" title="Mode Autoplay Story Musim Semi" aria-label="Autoplay Story">
+      <span id="autoplay-icon">▶️</span>
+    </button>
+    <button type="button" id="fab-music" class="fab-btn fab-music" title="Putar / Hentikan Musik Musim Semi" aria-label="Musik Latar">
+      <span class="music-disc-icon">🌸</span>
+    </button>
+  </div>
+
+  <nav class="bottom-glass-dock" aria-label="Navigasi Undangan">
+    <a href="#sec-home" class="dock-item active" data-dock="sec-home">
+      <span class="dock-icon">🏯</span>
+      <span>Home</span>
+    </a>
+    <a href="#sec-mempelai" class="dock-item" data-dock="sec-mempelai">
+      <span class="dock-icon">💍</span>
+      <span>Mempelai</span>
+    </a>
+    <a href="#sec-acara" class="dock-item" data-dock="sec-acara">
+      <span class="dock-icon">📅</span>
+      <span>Acara</span>
+    </a>
+    <a href="#sec-galeri" class="dock-item" data-dock="sec-galeri">
+      <span class="dock-icon">🌸</span>
+      <span>Galeri</span>
+    </a>
+    <a href="#sec-ucapan" class="dock-item" data-dock="sec-ucapan">
+      <span class="dock-icon">🤲</span>
+      <span>Ucapan</span>
+    </a>
+  </nav>
+
+  <!-- =====================================================================
+       MODAL 1: VIP CHECK-IN QR E-TICKET PASS (DOWNLOADABLE PNG!)
+       ===================================================================== -->
+  <div id="modal-qr" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Kartu Check-In Tamu">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 style="font-family: var(--font-serif); font-size: 1.35rem;">🎫 VIP Check-In Pass</h3>
+        <button type="button" class="sheet-close" data-close-modal="modal-qr">✕</button>
+      </div>
+
+      <div class="eticket-card" id="eticket-visual">
+        <span class="jp-season-tag">春の桜 • BUKU TAMU DIGITAL</span>
+        <h4 style="font-family: var(--font-script); font-size: 2.2rem; color: var(--sakura-deep);" id="qr-couple-title">Rizky &amp; Aulia</h4>
+        <p style="font-size: 0.76rem; color: var(--ink-secondary);" id="qr-event-date">Ahad, 18 April 2027</p>
+
+        <div class="eticket-qr-box" id="modal-qr-svg-wrap"></div>
+
+        <p style="font-size: 0.70rem; color: var(--ink-muted);">Tamu Kehormatan:</p>
+        <p style="font-family: var(--font-serif); font-size: 1.22rem; font-weight: 700; color: var(--ink-primary);" id="qr-guest-title">Tamu Kehormatan</p>
+        <p style="font-size: 0.70rem; color: var(--wakaba-green); font-weight: 700; margin-top: 4px;">Tunjukkan QR ini di meja resepsionis &amp; penukaran suvenir</p>
+      </div>
+
+      <button type="button" id="btn-download-qr-png" class="btn-open-invitation" style="margin-top: 14px;">
+        <span>⬇️</span>
+        <span>Unduh Kartu Check-In (PNG)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: FULL-SCREEN GALLERY LIGHTBOX
+       ===================================================================== -->
+  <div id="modal-lightbox" class="modal-backdrop lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau Foto Penuh">
+    <div class="lightbox-inner">
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+        <button type="button" class="sheet-close" data-close-modal="modal-lightbox" style="background: #FFFFFF;">✕</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Foto Penuh" />
+      <p id="lightbox-caption" style="margin-top: 12px; font-size: 0.84rem; color: #FFF5F8;"></p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: STUDIO UPLOAD FOTO (7+ SLOT) & INPUT INFORMASI PENTING
+       + DOWNLOAD FILE HTML MANDIRI SIAP PAKAI DIMANA SAJA!
+       ===================================================================== -->
+  <div id="modal-studio" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Studio Kustomisasi Undangan">
+    <div class="bottom-sheet studio-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 style="font-family: var(--font-serif); font-size: 1.38rem; color: var(--ink-primary);">🌸 Studio Foto &amp; Info Undangan</h3>
+          <p style="font-size: 0.71rem; color: var(--ink-muted);">Ubah foto, data mempelai, acara, rekening &amp; ekspor siap pakai di mana saja</p>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="modal-studio">✕</button>
+      </div>
+
+      <!-- Hidden File Input used by Photo Slots -->
+      <input type="file" id="studio-hidden-file" accept="image/*" style="display: none;" />
+
+      <!-- 4 Studio Tabs -->
+      <div class="studio-tabs">
+        <button type="button" class="studio-tab-btn active" data-studio-tab="photos">📸 Upload<br />Foto (8)</button>
+        <button type="button" class="studio-tab-btn" data-studio-tab="info">💍 Info<br />Penting</button>
+        <button type="button" class="studio-tab-btn" data-studio-tab="gift">💳 Amplop<br />&amp; Kado</button>
+        <button type="button" class="studio-tab-btn" data-studio-tab="share">🚀 Sebar &amp;<br />Simpan File</button>
+      </div>
+
+      <!-- TAB 1: UPLOAD FOTO (8 DEDICATED SLOTS: HERO, GROOM, BRIDE, 4 GALLERY + QRIS!) -->
+      <div id="studio-panel-photos" class="studio-panel active">
+        <div class="studio-section-box">
+          <div class="studio-section-title">📸 Upload Foto Mempelai &amp; Galeri (Minimal 4 – 8 Foto)</div>
+          <p class="studio-help-text">
+            Pilih foto langsung dari galeri HP/laptop Anda. Foto otomatis dikompresi ke kualitas HD ringan agar cepat dibuka di HP tamu dan <strong>bisa diunduh menjadi 1 file HTML mandiri untuk dipakai di hosting mana saja</strong>!
+          </p>
+          <div id="photo-slots-grid" class="photo-upload-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INPUT INFORMASI PENTING (MEMPELAI, TANGGAL, AKAD & RESEPSI, KISAH) -->
+      <div id="studio-panel-info" class="studio-panel">
+        <form id="studio-info-form">
+          <div class="studio-section-box">
+            <div class="studio-section-title">🤵 Data Mempelai Pria</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Panggilan</label>
+                <input type="text" id="inp-groom-short" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Anak Ke- (Contoh: Putra Pertama)</label>
+                <input type="text" id="inp-groom-order" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Lengkap &amp; Gelar</label>
+              <input type="text" id="inp-groom-full" class="form-input" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Ayah</label>
+                <input type="text" id="inp-groom-father" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nama Ibu</label>
+                <input type="text" id="inp-groom-mother" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Username Instagram</label>
+              <input type="text" id="inp-groom-ig" class="form-input" placeholder="@username" />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">👰 Data Mempelai Wanita</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Panggilan</label>
+                <input type="text" id="inp-bride-short" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Anak Ke- (Contoh: Putri Kedua)</label>
+                <input type="text" id="inp-bride-order" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Lengkap &amp; Gelar</label>
+              <input type="text" id="inp-bride-full" class="form-input" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Ayah</label>
+                <input type="text" id="inp-bride-father" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nama Ibu</label>
+                <input type="text" id="inp-bride-mother" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Username Instagram</label>
+              <input type="text" id="inp-bride-ig" class="form-input" placeholder="@username" />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">📅 Tanggal Utama &amp; Countdown</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Tanggal &amp; Jam Utama</label>
+                <input type="datetime-local" id="inp-wedding-iso" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tanggal Hijriah / Catatan</label>
+                <input type="text" id="inp-hijri" class="form-input" placeholder="11 Dzulqaidah 1448 H" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hashtag Pernikahan</label>
+              <input type="text" id="inp-hashtag" class="form-input" placeholder="#RizkyAuliaWedding" />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">🕌 Detail Acara 1 (Akad Nikah)</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Hari &amp; Tanggal Tampil</label>
+                <input type="text" id="inp-akad-date" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Waktu / Jam</label>
+                <input type="text" id="inp-akad-time" class="form-input" placeholder="08.00 - 10.00 WIB" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Gedung / Masjid</label>
+              <input type="text" id="inp-akad-venue" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alamat Lengkap</label>
+              <textarea id="inp-akad-addr" rows="2" class="form-textarea"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link Google Maps</label>
+              <input type="url" id="inp-akad-maps" class="form-input" placeholder="https://maps.app.goo.gl/..." />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">🌸 Detail Acara 2 (Resepsi)</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Hari &amp; Tanggal Tampil</label>
+                <input type="text" id="inp-resepsi-date" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Waktu / Jam</label>
+                <input type="text" id="inp-resepsi-time" class="form-input" placeholder="11.00 - 14.00 WIB" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Gedung / Ballroom</label>
+              <input type="text" id="inp-resepsi-venue" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alamat Lengkap</label>
+              <textarea id="inp-resepsi-addr" rows="2" class="form-textarea"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link Google Maps</label>
+              <input type="url" id="inp-resepsi-maps" class="form-input" placeholder="https://maps.app.goo.gl/..." />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">🎵 Musik &amp; Live Streaming (Opsional)</div>
+            <div class="form-group">
+              <label class="form-label">Link Musik MP3 Kustom (Kosongkan untuk Musik Piano &amp; Koto Sakura Bawaan)</label>
+              <input type="text" id="inp-audio-url" class="form-input" placeholder="https://.../lagu-pernikahan.mp3" />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Link IG Live</label>
+                <input type="text" id="inp-ig-live" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link YouTube / Zoom Live</label>
+                <input type="text" id="inp-yt-live" class="form-input" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-open-invitation">
+            <span>💾</span>
+            <span>Simpan Semua Informasi Penting</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 3: AMPLOP DIGITAL & ALAMAT KADO -->
+      <div id="studio-panel-gift" class="studio-panel">
+        <form id="studio-gift-form">
+          <div class="studio-section-box">
+            <div class="studio-section-title">💳 Rekening / E-Wallet 1</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Bank / E-Wallet</label>
+                <input type="text" id="inp-bank1-name" class="form-input" placeholder="BCA / Mandiri / GoPay" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nomor Rekening</label>
+                <input type="text" id="inp-bank1-num" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Atas Nama Pemilik</label>
+              <input type="text" id="inp-bank1-holder" class="form-input" />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">💳 Rekening / E-Wallet 2</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Bank / E-Wallet</label>
+                <input type="text" id="inp-bank2-name" class="form-input" placeholder="BSI / BRI / DANA" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nomor Rekening</label>
+                <input type="text" id="inp-bank2-num" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Atas Nama Pemilik</label>
+              <input type="text" id="inp-bank2-holder" class="form-input" />
+            </div>
+          </div>
+
+          <div class="studio-section-box">
+            <div class="studio-section-title">🎁 Alamat Pengiriman Kado Fisik</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Nama Penerima</label>
+                <input type="text" id="inp-gift-rec" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">No. HP Penerima</label>
+                <input type="text" id="inp-gift-phone" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alamat Rumah Lengkap</label>
+              <textarea id="inp-gift-addr" rows="2" class="form-textarea"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-open-invitation">
+            <span>💾</span>
+            <span>Simpan Data Amplop &amp; Kado</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 4: PORTABLE EXPORT ("BISA DIPAKAI DIMANA SAJA") & WHATSAPP SENDER -->
+      <div id="studio-panel-share" class="studio-panel">
+        <div class="studio-section-box" style="background: linear-gradient(150deg, #FFF3F7 0%, #FFFFFF 100%); border-color: var(--gold-main);">
+          <div class="studio-section-title">📦 Pakai di Mana Saja (Unduh File Undangan Mandiri)</div>
+          <p class="studio-help-text">
+            Setelah selesai upload foto dan mengisi informasi penting, unduh sebagai <strong>1 File HTML Mandiri (`undangan-sakura-siap-sebar.html`)</strong>. Seluruh foto hasil upload, musik, animasi kelopak sakura, dan data acara sudah menyatu di dalamnya—tinggal upload ke Netlify Drop, GitHub Pages, Vercel, atau kirim langsung!
+          </p>
+          <button type="button" id="btn-export-standalone-html" class="btn-open-invitation" style="margin-bottom: 10px;">
+            <span>⬇️</span>
+            <span>Download File HTML Mandiri (Siap Hosting)</span>
+          </button>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btn-export-json" class="btn-secondary-washi" style="flex: 1;">
+              <span>📤</span>
+              <span>Simpan Backup (.json)</span>
+            </button>
+            <button type="button" id="btn-import-json" class="btn-secondary-washi" style="flex: 1;">
+              <span>📥</span>
+              <span>Muat Backup (.json)</span>
+            </button>
+            <input type="file" id="studio-import-json-file" accept=".json,application/json" style="display: none;" />
+          </div>
+        </div>
+
+        <!-- WhatsApp Guest Invitation Generator (Like SangMempelai WA Tool!) -->
+        <div class="studio-section-box">
+          <div class="studio-section-title">💌 Generator Link Nama Tamu WhatsApp</div>
+          <p class="studio-help-text">
+            Masukkan daftar nama tamu (1 baris 1 nama). Link otomatis menyapa nama tamu di sampul pintu Shoji dan menyembunyikan tombol edit!
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="wa-base-url">URL Website Undangan (otomatis terisi atau ganti dengan domain hosting Anda)</label>
+            <input type="text" id="wa-base-url" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="wa-guest-list-input">Daftar Nama Tamu (1 baris 1 tamu)</label>
+            <textarea id="wa-guest-list-input" rows="3" class="form-textarea" placeholder="Bpk. H. Budi Santoso & Keluarga&#10;dr. Nadia Rahma&#10;Sahabat Alumni ITB 2019"></textarea>
+          </div>
+          <button type="button" id="btn-generate-wa-links" class="btn-primary-sakura" style="width: 100%;">
+            <span>✨</span>
+            <span>Buat Link Undangan &amp; Pesan WhatsApp</span>
+          </button>
+          <div id="wa-generated-list" style="margin-top: 10px;"></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 10px;">
+          <button type="button" id="btn-reset-all-config" style="border: none; background: none; color: #B71C1C; font-size: 0.73rem; font-weight: 700; text-decoration: underline; cursor: pointer;">
+            🔄 Kembalikan Semua Foto &amp; Data ke Contoh Awal
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/sakura-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
