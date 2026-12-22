@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF0F5" />
+  <title>Studio Pengaturan Undangan — Haru no Sakura • 春の桜</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body {
+      overflow-y: auto !important;
+      height: auto !important;
+    }
+    .admin-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-washi);
+      box-shadow: 0 0 70px rgba(102, 32, 58, 0.18);
+      padding: 18px 16px 48px;
+    }
+    .admin-topbar {
+      background: linear-gradient(145deg, #3A1C29 0%, #632C44 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-elevated);
+    }
+    .admin-topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-preview-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F3E2C6, #D9A968);
+      color: #2D1A22;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .studio-tabs {
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      box-shadow: 0 8px 20px rgba(138, 55, 86, 0.10);
+    }
+    .toggle-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FFF6F9;
+      border: 1px solid var(--border-sakura);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .toggle-check-row input {
+      margin-top: 3px;
+      accent-color: var(--sakura-deep);
+      width: 17px;
+      height: 17px;
+    }
+  </style>
+</head>
+<body>
+  <div id="sakura-toast" role="status" aria-live="polite">Tersimpan 🌸</div>
+
+  <main class="admin-shell">
+    <!-- Top Admin Header -->
+    <header class="admin-topbar">
+      <div class="admin-topbar-row">
+        <div>
+          <span style="font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: #FFD6E5; font-weight: 700;">🌸 Halaman Khusus Pemilik</span>
+          <h1 style="font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.15; margin-top: 2px;">Studio Pengaturan Undangan</h1>
+        </div>
+        <a href="index.html" target="_blank" class="btn-preview-live">
+          <span>👁️</span>
+          <span>Lihat Undangan ↗</span>
+        </a>
+      </div>
+      <p style="font-size: 0.73rem; color: #F9DCE7; margin-top: 8px; line-height: 1.45;">
+        Halaman ini <strong>terpisah dari halaman undangan tamu (`index.html`)</strong>, sehingga tamu undangan tidak akan melihat menu pengaturan apa pun.
+      </p>
+    </header>
+
+    <!-- Hidden File Input for 8 Photo Upload Slots -->
+    <input type="file" id="studio-hidden-file" accept="image/*" style="display: none;" />
+
+    <!-- 4 Navigation Tabs -->
+    <div class="studio-tabs">
+      <button type="button" class="studio-tab-btn active" data-studio-tab="photos">📸 Upload<br />8 Foto</button>
+      <button type="button" class="studio-tab-btn" data-studio-tab="info">💍 Info<br />Mempelai</button>
+      <button type="button" class="studio-tab-btn" data-studio-tab="gift">💳 Rekening<br />&amp; Kado</button>
+      <button type="button" class="studio-tab-btn" data-studio-tab="share">🚀 Export &amp;<br />Link WA</button>
+    </div>
+
+    <!-- TAB 1: UPLOAD 8 FOTO (HERO, MEMPELAI PRIA, MEMPELAI WANITA, 5 GALERI — TANPA QRIS) -->
+    <section id="studio-panel-photos" class="studio-panel active">
+      <div class="studio-section-box">
+        <div class="studio-section-title">📸 Upload Foto Mempelai &amp; Galeri (8 Slot HD)</div>
+        <p class="studio-help-text">
+          Pilih minimal 4 hingga 8 foto langsung dari HP/perangkat Anda. Seluruh foto otomatis dikompresi ke resolusi HD ringan dan langsung muncul di halaman undangan.
+        </p>
+        <div id="photo-slots-grid" class="photo-upload-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INPUT INFORMASI PENTING (MEMPELAI, TANGGAL, AKAD, RESEPSI, TURUT MENGUNDANG, UCAPAN) -->
+    <section id="studio-panel-info" class="studio-panel">
+      <form id="studio-info-form">
+        <div class="studio-section-box">
+          <div class="studio-section-title">🤵 Data Mempelai Pria</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Panggilan *</label>
+              <input type="text" id="inp-groom-short" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anak Ke-</label>
+              <input type="text" id="inp-groom-order" class="form-input" placeholder="Putra Pertama" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap &amp; Gelar *</label>
+            <input type="text" id="inp-groom-full" class="form-input" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Ayah</label>
+              <input type="text" id="inp-groom-father" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Ibu</label>
+              <input type="text" id="inp-groom-mother" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kutipan / Bio Singkat</label>
+            <input type="text" id="inp-groom-bio" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username Instagram (Kosongkan jika tidak ditampilkan)</label>
+            <input type="text" id="inp-groom-ig" class="form-input" placeholder="@username" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">👰 Data Mempelai Wanita</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Panggilan *</label>
+              <input type="text" id="inp-bride-short" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anak Ke-</label>
+              <input type="text" id="inp-bride-order" class="form-input" placeholder="Putri Kedua" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap &amp; Gelar *</label>
+            <input type="text" id="inp-bride-full" class="form-input" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Ayah</label>
+              <input type="text" id="inp-bride-father" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Ibu</label>
+              <input type="text" id="inp-bride-mother" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kutipan / Bio Singkat</label>
+            <input type="text" id="inp-bride-bio" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username Instagram (Kosongkan jika tidak ditampilkan)</label>
+            <input type="text" id="inp-bride-ig" class="form-input" placeholder="@username" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">📅 Tanggal Utama &amp; Hashtag</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Tanggal &amp; Jam Countdown</label>
+              <input type="datetime-local" id="inp-wedding-iso" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Hijriah / Subjudul</label>
+              <input type="text" id="inp-hijri" class="form-input" placeholder="11 Dzulqaidah 1448 H" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hashtag Pernikahan (Otomatis menyesuaikan nama jika dikosongkan)</label>
+            <input type="text" id="inp-hashtag" class="form-input" placeholder="#TheWeddingOf..." />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">🕌 Detail Acara 1 (Akad Nikah)</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Hari &amp; Tanggal</label>
+              <input type="text" id="inp-akad-date" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Waktu / Jam</label>
+              <input type="text" id="inp-akad-time" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Masjid / Gedung</label>
+            <input type="text" id="inp-akad-venue" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Lengkap</label>
+            <textarea id="inp-akad-addr" rows="2" class="form-textarea"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Link Google Maps</label>
+            <input type="url" id="inp-akad-maps" class="form-input" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">🌸 Detail Acara 2 (Resepsi)</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Hari &amp; Tanggal</label>
+              <input type="text" id="inp-resepsi-date" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Waktu / Jam</label>
+              <input type="text" id="inp-resepsi-time" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Gedung / Ballroom</label>
+            <input type="text" id="inp-resepsi-venue" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Lengkap</label>
+            <textarea id="inp-resepsi-addr" rows="2" class="form-textarea"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Link Google Maps</label>
+            <input type="url" id="inp-resepsi-maps" class="form-input" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">👨‍👩‍👧‍👦 Turut Mengundang &amp; Kartu Ucapan</div>
+          <div class="form-group">
+            <label class="form-label">Daftar Turut Mengundang (1 baris 1 keluarga — otomatis mengikuti nama orang tua)</label>
+            <textarea id="inp-turut-list" rows="3" class="form-textarea"></textarea>
+          </div>
+
+          <label class="toggle-check-row">
+            <input type="checkbox" id="inp-show-starter-wishes" checked />
+            <span style="font-size: 0.76rem; color: var(--ink-primary); line-height: 1.45;">
+              <strong>Tampilkan 4 ucapan doa pembuka</strong> (otomatis menyebut nama mempelai yang Anda input). Matikan centang ini jika ingin kolom ucapan mulai dari 0 kosong.
+            </span>
+          </label>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">🎵 Musik &amp; Live Streaming (Opsional)</div>
+          <div class="form-group">
+            <label class="form-label">Link Musik MP3 Kustom (Kosongkan untuk Musik Piano &amp; Koto Sakura Bawaan)</label>
+            <input type="text" id="inp-audio-url" class="form-input" placeholder="https://.../lagu.mp3" />
+          </div>
+          <label class="toggle-check-row">
+            <input type="checkbox" id="inp-livestream-enabled" checked />
+            <span style="font-size: 0.76rem; color: var(--ink-primary);">Tampilkan seksi <strong>Live Streaming Virtual</strong> di undangan</span>
+          </label>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Link IG Live</label>
+              <input type="text" id="inp-ig-live" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link YouTube / Zoom Live</label>
+              <input type="text" id="inp-yt-live" class="form-input" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-open-invitation">
+          <span>💾</span>
+          <span>Simpan Semua Informasi Mempelai &amp; Acara</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 3: AMPLOP DIGITAL (REKENING & ALAMAT KADO — TANPA QRIS) -->
+    <section id="studio-panel-gift" class="studio-panel">
+      <form id="studio-gift-form">
+        <div class="studio-section-box">
+          <div class="studio-section-title">💳 Rekening / E-Wallet 1</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Bank / E-Wallet</label>
+              <input type="text" id="inp-bank1-name" class="form-input" placeholder="BCA / Mandiri / DANA" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nomor Rekening</label>
+              <input type="text" id="inp-bank1-num" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Atas Nama Pemilik</label>
+            <input type="text" id="inp-bank1-holder" class="form-input" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">💳 Rekening / E-Wallet 2 (Kosongkan jika hanya 1 rekening)</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Bank / E-Wallet</label>
+              <input type="text" id="inp-bank2-name" class="form-input" placeholder="BSI / BRI / GoPay" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nomor Rekening</label>
+              <input type="text" id="inp-bank2-num" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Atas Nama Pemilik</label>
+            <input type="text" id="inp-bank2-holder" class="form-input" />
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <div class="studio-section-title">🎁 Alamat Pengiriman Kado Fisik</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Nama Penerima</label>
+              <input type="text" id="inp-gift-rec" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">No. HP Penerima</label>
+              <input type="text" id="inp-gift-phone" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Rumah Lengkap</label>
+            <textarea id="inp-gift-addr" rows="2" class="form-textarea"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-open-invitation">
+          <span>💾</span>
+          <span>Simpan Rekening &amp; Alamat Kado</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 4: EXPORT UNDANGAN BERSIH (`index.html`) & GENERATOR LINK TAMU WA -->
+    <section id="studio-panel-share" class="studio-panel">
+      <div class="studio-section-box" style="background: linear-gradient(150deg, #FFF3F7 0%, #FFFFFF 100%); border-color: var(--gold-main);">
+        <div class="studio-section-title">📦 Download File `index.html` Undangan Bersih (Siap Hosting)</div>
+        <p class="studio-help-text">
+          Tombol di bawah ini mengemas seluruh <strong>foto yang sudah Anda upload</strong> dan <strong>semua nama/data baru</strong> menjadi 1 file <strong>`index.html` murni undangan tamu</strong> (tanpa menu pengaturan apa pun, tanpa QRIS). File ini siap di-upload ke GitHub Pages, Netlify, Vercel, atau hosting mana saja!
+        </p>
+        <button type="button" id="btn-export-standalone-html" class="btn-open-invitation" style="margin-bottom: 10px;">
+          <span>⬇️</span>
+          <span>Download `index.html` Undangan Bersih</span>
+        </button>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btn-export-json" class="btn-secondary-washi" style="flex: 1;">
+            <span>📤</span>
+            <span>Simpan Backup (.json)</span>
+          </button>
+          <button type="button" id="btn-import-json" class="btn-secondary-washi" style="flex: 1;">
+            <span>📥</span>
+            <span>Muat Backup (.json)</span>
+          </button>
+          <input type="file" id="studio-import-json-file" accept=".json,application/json" style="display: none;" />
+        </div>
+      </div>
+
+      <!-- WhatsApp Guest Invitation Generator -->
+      <div class="studio-section-box">
+        <div class="studio-section-title">💌 Generator Link Nama Tamu WhatsApp</div>
+        <p class="studio-help-text">
+          Masukkan daftar nama tamu (1 baris 1 nama). Link otomatis mengarah ke halaman undangan bersih (`index.html?to=Nama+Tamu`).
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="wa-base-url">URL Halaman Undangan Tamu</label>
+          <input type="text" id="wa-base-url" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wa-guest-list-input">Daftar Nama Tamu (1 baris 1 tamu)</label>
+          <textarea id="wa-guest-list-input" rows="3" class="form-textarea" placeholder="Bpk. H. Budi Santoso & Keluarga&#10;dr. Nadia Rahma&#10;Sahabat Alumni"></textarea>
+        </div>
+        <button type="button" id="btn-generate-wa-links" class="btn-primary-sakura" style="width: 100%;">
+          <span>✨</span>
+          <span>Buat Link Undangan &amp; Pesan WhatsApp</span>
+        </button>
+        <div id="wa-generated-list" style="margin-top: 10px;"></div>
+      </div>
+
+      <div style="text-align: center; margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" id="btn-clear-guest-wishes" style="border: none; background: none; color: var(--sakura-deep); font-size: 0.74rem; font-weight: 700; text-decoration: underline; cursor: pointer;">
+          🧹 Hapus Ucapan Tamu Percobaan di Perangkat Ini
+        </button>
+        <button type="button" id="btn-reset-all-config" style="border: none; background: none; color: #B71C1C; font-size: 0.73rem; font-weight: 700; text-decoration: underline; cursor: pointer;">
+          🔄 Reset Semua Foto &amp; Data ke Contoh Awal
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

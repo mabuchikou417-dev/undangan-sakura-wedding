@@ -1371,12 +1371,12 @@ body.gate-locked {
 }
 
 /* =========================================================================
-   10. AMPLOP DIGITAL (TABBED BANK CARDS + QRIS + KADO FISIK)
+   10. AMPLOP DIGITAL (2-TAB BANK CARDS + KADO FISIK — TANPA QRIS)
    ========================================================================= */
 .gift-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
   background: var(--bg-blush);
   padding: 5px;
   border-radius: 16px;

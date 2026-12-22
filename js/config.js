@@ -1,15 +1,14 @@
 /**
  * HARU NO SAKURA — Konfigurasi Undangan Pernikahan Digital
- * Seluruh data mempelai, acara, rekening, kisah cinta, dan galeri dapat diubah di sini
- * atau langsung melalui panel "Studio Edit & Buat Link Tamu" di dalam website.
+ * Untuk mengatur foto & seluruh informasi penting melalui antarmuka visual,
+ * buka halaman terpisah: admin.html
  */
 window.DEFAULT_WEDDING_CONFIG = {
   meta: {
     themeName: "Haru no Sakura • 春の桜",
     seasonTag: "Musim Semi Kebahagiaan • Spring Blossom Edition",
     hashtag: "#RizkyAuliaHaruNoSakura",
-    igFilterUrl: "https://www.instagram.com/",
-    customAudioUrl: "" // Kosongkan untuk memakai Built-in Japanese Spring Piano & Koto Synthesizer, atau isi path file .mp3
+    customAudioUrl: "" // Kosongkan untuk memakai Built-in Japanese Spring Piano & Koto Synthesizer, atau isi URL .mp3
   },
 
   couple: {
@@ -98,20 +97,20 @@ window.DEFAULT_WEDDING_CONFIG = {
     {
       season: "Musim Semi Pertama • Mei 2023",
       title: "Awal Pertemuan Tak Terduga",
-      text: "Berawal dari kegiatan sosial kesehatan & teknologi di Bandung. Sebuah sapaan singkat yang santun membuka percakapan hangat tentang mimpi, keluarga, dan makna kebaikan."
+      text: "Berawal dari pertemuan yang santun, sebuah sapaan singkat membuka percakapan hangat tentang mimpi, keluarga, dan makna kebaikan."
     },
     {
       season: "Musim Gugur • Oktober 2024",
       title: "Menumbuhkan Keyakinan dalam Doa",
-      text: "Tanpa banyak kata berlebihan, kami saling menjaga jarak yang diridhai-Nya sembari memantapkan hati lewat istikharah dan restu kedua orang tua."
+      text: "Tanpa banyak kata berlebihan, kami saling menjaga dalam batas yang diridhai-Nya sembari memantapkan hati lewat istikharah dan restu orang tua."
     },
     {
       season: "Musim Dingin • Desember 2026",
       title: "Khitbah & Pertemuan Dua Keluarga",
-      text: "Dengan niat ibadah karena Allah SWT, keluarga besar bertemu dalam suasana haru dan hangat untuk mengikat janji menuju pernikahan."
+      text: "Dengan niat ibadah karena Allah SWT, kedua keluarga bertemu dalam suasana haru dan hangat untuk mengikat janji menuju pernikahan."
     },
     {
-      season: "Musim Semi • 18 April 2027",
+      season: "Musim Semi • Hari Bahagia",
       title: "Menuju Mitsaqan Ghalizha",
       text: "Bagaikan sakura yang mekar tepat pada waktunya, kami melangkah memasuki babak baru untuk membangun rumah tangga sakinah, mawaddah, warahmah."
     }
@@ -153,61 +152,62 @@ window.DEFAULT_WEDDING_CONFIG = {
         bank: "BSI (Bank Syariah Indonesia)",
         tier: "Champagne Washi Card",
         number: "7219048821",
-        holder: "Aulia Zahra Maharani",
+        holder: "dr. Aulia Zahra Maharani",
         accent: "linear-gradient(135deg, #f3e1c3 0%, #d4a668 55%, #9e7138 100%)"
       }
     ],
-    qrisTitle: "QRIS All Payment — Rizky & Aulia Wedding",
-    qrisPayload: "00020101021126610014ID.CO.QRIS.WWW01189360001400001804270215RIZKYAULIAWEDD5204599953033605802ID5919RIZKY & AULIA GIFT6007BANDUNG6304A1B2",
     physicalAddress: {
-      recipient: "Rizky Pratama & Aulia Zahra",
+      recipient: "Rizky & Aulia",
       phone: "0812-3456-7890",
-      address: " Komplek Taman Sakura Residence Blok B-12, Kec. Buahbatu, Kota Bandung, Jawa Barat 40286"
+      address: "Komplek Taman Sakura Residence Blok B-12, Kec. Buahbatu, Kota Bandung, Jawa Barat 40286"
     }
   },
 
   turutMengundang: [
     "Keluarga Besar Bapak H. Hendra Wijaya & Ibu Hj. Ratna Kusumawati",
     "Keluarga Besar Bapak Drs. H. Ahmad Fauzi & Ibu Hj. Siti Nurhaliza",
-    "Prof. Dr. H. Surya Darmawan, M.Sc. (Paman Mempelai Pria)",
-    "dr. H. Farhan Hakim, Sp.PD & Keluarga (Kakak Mempelai Wanita)",
-    "Segenap Kerabat & Sahabat Tercinta"
+    "Segenap Keluarga Besar & Kerabat Tercinta"
   ],
 
+  showStarterWishes: true,
   initialWishes: [
     {
-      id: "w1",
+      id: "starter_1",
+      isStarter: true,
       name: "dr. Nabila Putri & Suami",
       attendance: "InsyaAllah Hadir",
       mood: "🌸 Barakallah",
-      message: "MasyaAllah tabarakallah Aulia & Rizky! Temanya cantik dan adem banget serasa musim semi di Kyoto. Semoga dilancarkan sampai hari H dan jadi keluarga sakinah mawaddah warahmah!",
+      messageTemplate: "MasyaAllah tabarakallah {bride} & {groom}! Temanya cantik dan adem banget serasa musim semi di Jepang. Semoga dilancarkan sampai hari H dan jadi keluarga sakinah mawaddah warahmah!",
       time: "Baru saja",
       aamiinCount: 18
     },
     {
-      id: "w2",
-      name: "Dimas Aditya, S.T.",
+      id: "starter_2",
+      isStarter: true,
+      name: "Dimas Aditya & Rekan",
       attendance: "InsyaAllah Hadir",
       mood: "🤲 Sakinah Mawaddah",
-      message: "Barakallahu laka wa baraka 'alaika bro Rizky & dokter Aulia! Akhirnya berlabuh juga. InsyaAllah hadir bareng teman-teman kampus!",
+      messageTemplate: "Barakallahu laka wa baraka 'alaika {groom} & {bride}! Akhirnya berlabuh juga. InsyaAllah kami hadir memberikan doa restu langsung!",
       time: "14 menit lalu",
       aamiinCount: 12
     },
     {
-      id: "w3",
-      name: "Keluarga Bpk. H. Ridwan Kamiludin",
+      id: "starter_3",
+      isStarter: true,
+      name: "Keluarga Bpk. H. Ridwan",
       attendance: "InsyaAllah Hadir",
       mood: "✨ Bahagia Selalu",
-      message: "Selamat menempuh ibadah terpanjang untuk ananda Rizky dan Aulia. Semoga Allah menghimpun kalian berdua dalam kebaikan dan keberkahan dunia akhirat.",
+      messageTemplate: "Selamat menempuh ibadah terpanjang untuk ananda {groom} dan {bride}. Semoga Allah menghimpun kalian berdua dalam kebaikan dan keberkahan dunia akhirat.",
       time: "1 jam lalu",
       aamiinCount: 24
     },
     {
-      id: "w4",
-      name: "Sarah Ayuningtyas (Tokyo)",
+      id: "starter_4",
+      isStarter: true,
+      name: "Sarah Ayuningtyas",
       attendance: "Hadir Virtual / Doa",
       mood: "💐 Selamat Berbahagia",
-      message: "Sedih banget masih di Jepang belum bisa pulang pas April, tapi pasti ikut nonton Live Streaming Akad-nya! Sakura di sini ikut mendoakan kalian berdua 🌸🤍",
+      messageTemplate: "Ikut terharu dan bahagia untuk {bride} & {groom}! Walau belum bisa hadir langsung, doa terbaik selalu menyertai langkah kalian berdua 🌸🤍",
       time: "3 jam lalu",
       aamiinCount: 15
     }
