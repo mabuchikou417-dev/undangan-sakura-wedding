@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-23T04:58:00+08:00",
+  "config": {
+    "meta": {
+      "hashtag": "#TheWeddingOfCitoWaguri",
+      "customAudioUrl": ""
+    },
+    "couple": {
+      "nicknameGroom": "Cito",
+      "nicknameBride": "Waguri",
+      "heroPhoto": "assets/images/hero-couple.jpg",
+      "groom": {
+        "shortName": "Cito",
+        "fullName": "Cito Pratama",
+        "childOrder": "Putra Pertama",
+        "fatherName": "Bapak H. Hendra Wijaya",
+        "motherName": "Ibu Hj. Ratna Kusumawati",
+        "instagram": "@cito",
+        "photo": "assets/images/groom-portrait.jpg",
+        "bio": "Tenang seperti angin pagi musim semi, teguh dalam doa dan ikhtiar."
+      },
+      "bride": {
+        "shortName": "Waguri",
+        "fullName": "Waguri Maharani",
+        "childOrder": "Putri Kedua",
+        "fatherName": "Bapak Drs. H. Ahmad Fauzi",
+        "motherName": "Ibu Hj. Siti Nurhaliza",
+        "instagram": "@waguri",
+        "photo": "assets/images/bride-portrait.jpg",
+        "bio": "Lembut bagai kelopak sakura yang mekar membawa keteduhan dan syukur."
+      }
+    }
+  }
+}

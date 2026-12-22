@@ -1,6 +1,9 @@
 /**
  * HARU NO SAKURA (春の桜) — Pure Guest Wedding Invitation Runtime (index.html)
- * 100% Clean Wedding Invitation (Zero Admin UI, Zero QRIS, Full Dynamic Couple Name Sync)
+ * Supports Cross-Device Live Sync:
+ * 1. Live Cloud Config (data/wedding-live.json + GitHub raw instant feed)
+ * 2. Instant Mobile URL Payload (?w=... compressed shareable config from admin.html)
+ * 3. Same-browser IndexedDB preview (when timestamp is newer than cloud)
  */
 
 (function HaruSakuraGuestApp() {
@@ -13,6 +16,9 @@
   const GUEST_WISHES_KEY = "haruSakuraGuestWishes_v2";
   const LIKED_WISHES_KEY = "haruSakuraLikedWishes_v2";
   const RSVP_KEY = "haruSakuraRsvp_v1";
+
+  const GITHUB_RAW_LIVE_URL =
+    "https://raw.githubusercontent.com/mabuchikou417-dev/undangan-sakura-wedding/main/data/wedding-live.json";
 
   const INDO_MONTHS = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -42,85 +48,189 @@
   let audioEngine = null;
 
   /* =======================================================================
-     1. AUTO-SYNC & NORMALIZE CONFIG (Fixes Stuck Default Names Everywhere!)
+     1. COMPACT URL PAYLOAD DECODER (?w=... for Instant Cross-Mobile Sharing)
      ======================================================================= */
+  function base64UrlToBytes(b64url) {
+    const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const bin = atob(b64 + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decodeSharePayloadFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    let token = params.get("w");
+    if (!token && window.location.hash.includes("w=")) {
+      const hp = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      token = hp.get("w");
+    }
+    if (!token) return null;
+
+    try {
+      let jsonStr = "";
+      if (token.startsWith("z.") && typeof DecompressionStream !== "undefined") {
+        const bytes = base64UrlToBytes(token.slice(2));
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const buf = await new Response(ds.readable).arrayBuffer();
+        jsonStr = new TextDecoder().decode(buf);
+      } else if (token.startsWith("u.")) {
+        const bytes = base64UrlToBytes(token.slice(2));
+        jsonStr = new TextDecoder().decode(bytes);
+      }
+      if (!jsonStr) return null;
+      const p = JSON.parse(jsonStr);
+      return expandCompactPatch(p);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function expandCompactPatch(p) {
+    if (!p || typeof p !== "object") return null;
+    const patch = { meta: {}, couple: { groom: {}, bride: {} }, displayDate: {}, gifts: {} };
+    if (p.gs) { patch.couple.groom.shortName = p.gs; patch.couple.nicknameGroom = p.gs; }
+    if (p.gf) patch.couple.groom.fullName = p.gf;
+    if (p.go) patch.couple.groom.childOrder = p.go;
+    if (p.gfa) patch.couple.groom.fatherName = p.gfa;
+    if (p.gmo) patch.couple.groom.motherName = p.gmo;
+    if (p.gb) patch.couple.groom.bio = p.gb;
+    if (p.gi !== undefined) patch.couple.groom.instagram = p.gi;
+
+    if (p.bs) { patch.couple.bride.shortName = p.bs; patch.couple.nicknameBride = p.bs; }
+    if (p.bf) patch.couple.bride.fullName = p.bf;
+    if (p.bo) patch.couple.bride.childOrder = p.bo;
+    if (p.bfa) patch.couple.bride.fatherName = p.bfa;
+    if (p.bmo) patch.couple.bride.motherName = p.bmo;
+    if (p.bb) patch.couple.bride.bio = p.bb;
+    if (p.bi !== undefined) patch.couple.bride.instagram = p.bi;
+
+    if (p.iso) patch.weddingDateISO = p.iso;
+    if (p.dd) patch.displayDate = p.dd;
+    if (p.ht) patch.meta.hashtag = p.ht;
+    if (p.au !== undefined) patch.meta.customAudioUrl = p.au;
+    if (Array.isArray(p.ev)) patch.events = p.ev;
+    if (Array.isArray(p.tm)) patch.turutMengundang = p.tm;
+    if (typeof p.sw === "boolean") patch.showStarterWishes = p.sw;
+    if (Array.isArray(p.ac)) patch.gifts.accounts = p.ac;
+    if (p.pa) patch.gifts.physicalAddress = p.pa;
+    if (p.ls) patch.liveStream = p.ls;
+    return patch;
+  }
+
+  /* =======================================================================
+     2. DEEP MERGE & AUTO-SYNC COUPLE NAMES EVERYWHERE
+     ======================================================================= */
+  function deepMergeConfig(base, override) {
+    if (!override) return base;
+    const out = clone(base);
+    if (override.meta) Object.assign(out.meta, override.meta);
+    if (override.weddingDateISO) out.weddingDateISO = override.weddingDateISO;
+    if (override.displayDate) Object.assign(out.displayDate, override.displayDate);
+    if (override.couple) {
+      if (override.couple.nicknameGroom) out.couple.nicknameGroom = override.couple.nicknameGroom;
+      if (override.couple.nicknameBride) out.couple.nicknameBride = override.couple.nicknameBride;
+      if (override.couple.heroPhoto) out.couple.heroPhoto = override.couple.heroPhoto;
+      if (override.couple.groom) Object.assign(out.couple.groom, override.couple.groom);
+      if (override.couple.bride) Object.assign(out.couple.bride, override.couple.bride);
+    }
+    if (Array.isArray(override.events) && override.events.length) {
+      out.events = override.events.map((ev, i) => Object.assign({}, out.events[i] || {}, ev));
+    }
+    if (Array.isArray(override.gallery) && override.gallery.length) {
+      out.gallery = override.gallery;
+    }
+    if (Array.isArray(override.loveStory) && override.loveStory.length) {
+      out.loveStory = override.loveStory;
+    }
+    if (override.gifts) {
+      if (Array.isArray(override.gifts.accounts)) {
+        out.gifts.accounts = override.gifts.accounts.map((acc, i) =>
+          Object.assign({}, (out.gifts.accounts && out.gifts.accounts[i]) || {}, acc)
+        );
+      }
+      if (override.gifts.physicalAddress) {
+        out.gifts.physicalAddress = Object.assign({}, out.gifts.physicalAddress || {}, override.gifts.physicalAddress);
+      }
+    }
+    if (Array.isArray(override.turutMengundang)) out.turutMengundang = override.turutMengundang;
+    if (typeof override.showStarterWishes === "boolean") out.showStarterWishes = override.showStarterWishes;
+    if (override.liveStream) Object.assign(out.liveStream, override.liveStream);
+    return out;
+  }
+
   function normalizeAndSyncConfig(rawCfg) {
     const def = clone(window.DEFAULT_WEDDING_CONFIG);
-    const cfg = Object.assign(clone(def), rawCfg || {});
-    cfg.couple = Object.assign(clone(def.couple), (rawCfg && rawCfg.couple) || {});
-    cfg.couple.groom = Object.assign(clone(def.couple.groom), (rawCfg?.couple?.groom) || {});
-    cfg.couple.bride = Object.assign(clone(def.couple.bride), (rawCfg?.couple?.bride) || {});
-    cfg.displayDate = Object.assign(clone(def.displayDate), (rawCfg && rawCfg.displayDate) || {});
-    cfg.meta = Object.assign(clone(def.meta), (rawCfg && rawCfg.meta) || {});
-    cfg.gifts = Object.assign(clone(def.gifts), (rawCfg && rawCfg.gifts) || {});
+    const cfg = deepMergeConfig(def, rawCfg);
 
-    // Always keep nicknameGroom & nicknameBride in sync with shortName
     cfg.couple.nicknameGroom = (cfg.couple.groom.shortName || cfg.couple.nicknameGroom || "Mempelai Pria").trim();
     cfg.couple.nicknameBride = (cfg.couple.bride.shortName || cfg.couple.nicknameBride || "Mempelai Wanita").trim();
 
     const gShort = cfg.couple.nicknameGroom;
     const bShort = cfg.couple.nicknameBride;
-    const namesChanged = gShort !== "Rizky" || bShort !== "Aulia";
+    const legacyDefaults = ["Rizky", "Aulia"];
+    const notLegacy = !legacyDefaults.includes(gShort) || !legacyDefaults.includes(bShort);
 
-    // Auto-sync Hashtag if it was left on the default RizkyAulia sample
-    if (namesChanged && (!cfg.meta.hashtag || cfg.meta.hashtag === "#RizkyAuliaHaruNoSakura")) {
+    if (
+      notLegacy &&
+      (!cfg.meta.hashtag ||
+        cfg.meta.hashtag === "#RizkyAuliaHaruNoSakura" ||
+        (gShort !== "Cito" && cfg.meta.hashtag === "#TheWeddingOfCitoWaguri"))
+    ) {
       const cleanG = gShort.replace(/[^a-zA-Z0-9]/g, "");
       const cleanB = bShort.replace(/[^a-zA-Z0-9]/g, "");
       cfg.meta.hashtag = `#TheWeddingOf${cleanG}${cleanB}`;
     }
 
-    // Auto-sync Bank Holders & Physical Gift Recipient if still on default sample names
     if (cfg.gifts.accounts && cfg.gifts.accounts[0]) {
-      if (namesChanged && cfg.gifts.accounts[0].holder === "Muhammad Rizky Pratama") {
+      const h0 = cfg.gifts.accounts[0].holder;
+      if (h0 === "Muhammad Rizky Pratama" || (gShort !== "Cito" && h0 === "Cito Pratama")) {
         cfg.gifts.accounts[0].holder = cfg.couple.groom.fullName;
       }
     }
     if (cfg.gifts.accounts && cfg.gifts.accounts[1]) {
+      const h1 = cfg.gifts.accounts[1].holder;
       if (
-        namesChanged &&
-        (cfg.gifts.accounts[1].holder === "Aulia Zahra Maharani" ||
-          cfg.gifts.accounts[1].holder === "dr. Aulia Zahra Maharani")
+        h1 === "Aulia Zahra Maharani" ||
+        h1 === "dr. Aulia Zahra Maharani" ||
+        (bShort !== "Waguri" && h1 === "Waguri Maharani")
       ) {
         cfg.gifts.accounts[1].holder = cfg.couple.bride.fullName;
       }
     }
     if (cfg.gifts.physicalAddress) {
       const rec = cfg.gifts.physicalAddress.recipient || "";
-      if (namesChanged && (rec === "Rizky Pratama & Aulia Zahra" || rec === "Rizky & Aulia")) {
+      if (
+        rec === "Rizky Pratama & Aulia Zahra" ||
+        rec === "Rizky & Aulia" ||
+        ((gShort !== "Cito" || bShort !== "Waguri") && rec === "Cito & Waguri")
+      ) {
         cfg.gifts.physicalAddress.recipient = `${gShort} & ${bShort}`;
       }
     }
 
-    // Auto-sync Turut Mengundang parents lines if parents changed from default
     if (Array.isArray(cfg.turutMengundang)) {
-      const gParentsChanged =
-        cfg.couple.groom.fatherName !== "Bapak H. Hendra Wijaya" ||
-        cfg.couple.groom.motherName !== "Ibu Hj. Ratna Kusumawati";
-      const bParentsChanged =
-        cfg.couple.bride.fatherName !== "Bapak Drs. H. Ahmad Fauzi" ||
-        cfg.couple.bride.motherName !== "Ibu Hj. Siti Nurhaliza";
-
       if (
-        gParentsChanged &&
-        cfg.turutMengundang[0] === "Keluarga Besar Bapak H. Hendra Wijaya & Ibu Hj. Ratna Kusumawati"
+        cfg.turutMengundang[0] === "Keluarga Besar Bapak H. Hendra Wijaya & Ibu Hj. Ratna Kusumawati" &&
+        (cfg.couple.groom.fatherName !== "Bapak H. Hendra Wijaya" ||
+          cfg.couple.groom.motherName !== "Ibu Hj. Ratna Kusumawati")
       ) {
         cfg.turutMengundang[0] = `Keluarga Besar ${cfg.couple.groom.fatherName} & ${cfg.couple.groom.motherName}`;
       }
       if (
-        bParentsChanged &&
-        cfg.turutMengundang[1] === "Keluarga Besar Bapak Drs. H. Ahmad Fauzi & Ibu Hj. Siti Nurhaliza"
+        cfg.turutMengundang[1] === "Keluarga Besar Bapak Drs. H. Ahmad Fauzi & Ibu Hj. Siti Nurhaliza" &&
+        (cfg.couple.bride.fatherName !== "Bapak Drs. H. Ahmad Fauzi" ||
+          cfg.couple.bride.motherName !== "Ibu Hj. Siti Nurhaliza")
       ) {
         cfg.turutMengundang[1] = `Keluarga Besar ${cfg.couple.bride.fatherName} & ${cfg.couple.bride.motherName}`;
       }
     }
 
-    // Always ensure starter wishes use dynamic {groom} & {bride} templates (never stuck on Rizky/Aulia!)
     cfg.initialWishes = clone(def.initialWishes);
-    if (typeof rawCfg?.showStarterWishes === "boolean") {
-      cfg.showStarterWishes = rawCfg.showStarterWishes;
-    }
-
-    // Strip any legacy QRIS properties
     delete cfg.gifts.qrisTitle;
     delete cfg.gifts.qrisPayload;
     delete cfg.gifts.customQrisImage;
@@ -129,7 +239,7 @@
   }
 
   /* =======================================================================
-     2. INDEXED-DB LOADER (Reads Admin Updates When Previewed on Same Browser)
+     3. MULTI-SOURCE CONFIG LOADER (Cloud Live JSON -> Local DB -> URL ?w=...)
      ======================================================================= */
   function openDB() {
     return new Promise((resolve) => {
@@ -149,13 +259,37 @@
     });
   }
 
-  async function loadPersistentConfig() {
-    // If this is an exported standalone guest HTML file, use its baked-in DEFAULT_WEDDING_CONFIG directly!
-    if (window.__HARU_STANDALONE_EXPORT__) {
-      state.config = normalizeAndSyncConfig(window.DEFAULT_WEDDING_CONFIG);
-      return;
+  async function fetchCloudLiveJson() {
+    const bust = `t=${Date.now()}`;
+    const urls = [`data/wedding-live.json?${bust}`];
+    if (window.location.hostname.includes("github.io")) {
+      urls.unshift(`${GITHUB_RAW_LIVE_URL}?${bust}`);
     }
 
+    let bestPayload = null;
+    let bestTime = 0;
+
+    await Promise.all(
+      urls.map(async (u) => {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.config) {
+            const ts = data.updatedAt ? new Date(data.updatedAt).getTime() || 1 : 1;
+            if (ts >= bestTime) {
+              bestTime = ts;
+              bestPayload = { config: data.config, updatedAt: ts };
+            }
+          }
+        } catch (_) {}
+      })
+    );
+
+    return bestPayload;
+  }
+
+  async function loadLocalSavedPayload() {
     try {
       const db = await openDB();
       if (db) {
@@ -165,10 +299,7 @@
           req.onsuccess = () => res(req.result || null);
           req.onerror = () => res(null);
         });
-        if (saved && saved.config) {
-          state.config = normalizeAndSyncConfig(saved.config);
-          return;
-        }
+        if (saved && saved.config) return saved;
       }
     } catch (_) {}
 
@@ -176,18 +307,51 @@
       const raw = localStorage.getItem(CONFIG_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.config) {
-          state.config = normalizeAndSyncConfig(parsed.config);
-          return;
-        }
+        if (parsed && parsed.config) return parsed;
       }
     } catch (_) {}
 
-    state.config = normalizeAndSyncConfig(window.DEFAULT_WEDDING_CONFIG);
+    return null;
+  }
+
+  async function loadPersistentConfig() {
+    if (window.__HARU_STANDALONE_EXPORT__) {
+      const urlPatch = await decodeSharePayloadFromUrl();
+      const merged = deepMergeConfig(window.DEFAULT_WEDDING_CONFIG, urlPatch);
+      state.config = normalizeAndSyncConfig(merged);
+      return;
+    }
+
+    let working = clone(window.DEFAULT_WEDDING_CONFIG);
+    let cloudTs = 0;
+
+    // 1. Live Cloud JSON from repository (visible to ALL mobile phones!)
+    const cloud = await fetchCloudLiveJson();
+    if (cloud && cloud.config) {
+      working = deepMergeConfig(working, cloud.config);
+      cloudTs = cloud.updatedAt || 0;
+    }
+
+    // 2. Local IndexedDB preview (applied only if newer than cloud JSON, e.g. live admin preview on same browser)
+    const local = await loadLocalSavedPayload();
+    if (local && local.config) {
+      const localTs = Number(local.updatedAt || 0);
+      if (localTs >= cloudTs) {
+        working = deepMergeConfig(working, local.config);
+      }
+    }
+
+    // 3. Instant URL Share Payload (?w=...) — always wins so shared links reflect exact inputted info on ANY mobile!
+    const urlPatch = await decodeSharePayloadFromUrl();
+    if (urlPatch) {
+      working = deepMergeConfig(working, urlPatch);
+    }
+
+    state.config = normalizeAndSyncConfig(working);
   }
 
   /* =======================================================================
-     3. TOAST & CLIPBOARD HELPERS
+     4. TOAST, CLIPBOARD & GUEST PARAMS
      ======================================================================= */
   let toastTimeout = null;
   function showToast(msg) {
@@ -214,9 +378,6 @@
     }
   }
 
-  /* =======================================================================
-     4. URL QUERY PARAMS (?to=Nama+Tamu&sesi=VIP)
-     ======================================================================= */
   function parseGuestParams() {
     const params = new URLSearchParams(window.location.search);
     const to = params.get("to") || params.get("kpd") || params.get("tamu");
@@ -258,7 +419,6 @@
       if (el && src) el.src = src;
     };
 
-    // Cover Gate & Hero
     setSrc("gate-couple-photo", cfg.couple.heroPhoto);
     setSrc("hero-main-photo", cfg.couple.heroPhoto);
     setSrc("closing-couple-photo", cfg.couple.heroPhoto);
@@ -285,7 +445,7 @@
     setTxt("hero-year", dd.year);
     setTxt("hero-hijri-date", cfg.displayDate.hijriDate || "");
 
-    // Groom Profile
+    // Groom
     setSrc("groom-photo", cfg.couple.groom.photo);
     setTxt("groom-short-name", cfg.couple.groom.shortName);
     setTxt("groom-full-name", cfg.couple.groom.fullName);
@@ -305,7 +465,7 @@
       }
     }
 
-    // Bride Profile
+    // Bride
     setSrc("bride-photo", cfg.couple.bride.photo);
     setTxt("bride-short-name", cfg.couple.bride.shortName);
     setTxt("bride-full-name", cfg.couple.bride.fullName);
@@ -325,7 +485,7 @@
       }
     }
 
-    // Events Stack (Akad & Resepsi)
+    // Events
     const evWrap = document.getElementById("events-container");
     if (evWrap) {
       evWrap.innerHTML = (cfg.events || [])
@@ -351,7 +511,7 @@
         .join("");
     }
 
-    // Dresscode Swatches
+    // Dresscode
     setTxt("dresscode-note", cfg.dresscode.note);
     const swWrap = document.getElementById("dresscode-swatches");
     if (swWrap && cfg.dresscode.swatches) {
@@ -397,7 +557,7 @@
       if (ytLive) ytLive.href = cfg.liveStream.ytLiveUrl || "#";
     }
 
-    // Love Story Timeline
+    // Love Story
     const storyWrap = document.getElementById("story-timeline");
     if (storyWrap) {
       storyWrap.innerHTML = (cfg.loveStory || [])
@@ -414,11 +574,9 @@
         .join("");
     }
 
-    // Gallery & Gifts (Bank + Physical Gift ONLY — No QRIS)
     renderGallery();
     renderGifts();
 
-    // Turut Mengundang
     const turutEl = document.getElementById("turut-list");
     if (turutEl) {
       turutEl.innerHTML = (cfg.turutMengundang || [])
@@ -427,7 +585,6 @@
         .join("");
     }
 
-    // Check-In QR Codes (Guest Pass ONLY — not payment QRIS)
     const qrPayload = `WEDDING:${pairTitle}|GUEST:${state.guestName}|DATE:${dd.dayNumber}-${dd.monthName}-${dd.year}`;
     window.renderStylizedQRCode(document.getElementById("gate-mini-qr"), qrPayload, "#B83B66");
     window.renderStylizedQRCode(document.getElementById("modal-qr-svg-wrap"), qrPayload, "#B83B66");
@@ -456,7 +613,7 @@
   }
 
   /* =======================================================================
-     6. GALLERY CAROUSEL, SWIPE & LIGHTBOX
+     6. GALLERY, GIFTS, COUNTDOWN & WISHES
      ======================================================================= */
   function renderGallery() {
     const items = state.config.gallery || [];
@@ -501,9 +658,6 @@
     renderGallery();
   }
 
-  /* =======================================================================
-     7. AMPLOP DIGITAL (BANK CARDS & PHYSICAL GIFT — ZERO QRIS)
-     ======================================================================= */
   function renderGifts() {
     const gifts = state.config.gifts;
     const bankWrap = document.getElementById("bank-cards-container");
@@ -546,9 +700,6 @@
     }
   }
 
-  /* =======================================================================
-     8. COUNTDOWN & CALENDAR
-     ======================================================================= */
   function startCountdown() {
     if (state.countdownTimer) clearInterval(state.countdownTimer);
     const tick = () => {
@@ -625,11 +776,7 @@
     showToast("File kalender (.ics) diunduh 📅");
   }
 
-  /* =======================================================================
-     9. DYNAMIC WISHES WALL (Starter Wishes Always Follow Inputted Couple Names!)
-     ======================================================================= */
   function loadGuestWishes() {
-    // Clean up legacy v1 hardcoded Rizky/Aulia cache so old dummy names never appear again
     try {
       localStorage.removeItem("haruSakuraWishes_v1");
     } catch (_) {}
@@ -674,9 +821,7 @@
         ? []
         : (cfg.initialWishes || []).map((sw) => {
             const tpl = sw.messageTemplate || sw.message || "";
-            const msg = tpl
-              .replace(/\{groom\}/g, groomNick)
-              .replace(/\{bride\}/g, brideNick);
+            const msg = tpl.replace(/\{groom\}/g, groomNick).replace(/\{bride\}/g, brideNick);
             const delta = Number(state.starterAamiinDelta[sw.id] || 0);
             return {
               id: sw.id,
@@ -703,9 +848,7 @@
 
     allWishes.forEach((w) => {
       const att = (w.attendance || "").toLowerCase();
-      if (att.includes("hadir") && !att.includes("virtual")) {
-        hadirCnt++;
-      }
+      if (att.includes("hadir") && !att.includes("virtual")) hadirCnt++;
       totalAamiin += Number(w.aamiinCount || 0);
     });
 
@@ -781,9 +924,6 @@
     });
   }
 
-  /* =======================================================================
-     10. DOWNLOADABLE HIGH-DPI PNG VIP CHECK-IN QR PASS
-     ======================================================================= */
   function downloadCheckInPng() {
     const canvas = document.createElement("canvas");
     canvas.width = 760;
@@ -858,9 +998,6 @@
     }
   }
 
-  /* =======================================================================
-     11. AUTOPLAY STORY MODE
-     ======================================================================= */
   function startAutoplayStory() {
     state.autoplayActive = true;
     const fab = document.getElementById("fab-autoplay");
@@ -918,9 +1055,6 @@
     if (toastMsg) showToast(toastMsg);
   }
 
-  /* =======================================================================
-     12. EVENT LISTENERS & LIVE SYNC FROM ADMIN PAGE
-     ======================================================================= */
   function openModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add("open");
@@ -932,7 +1066,6 @@
   }
 
   function bindUIEvents() {
-    // Open Shoji Sliding Doors Gate
     const btnOpenGate = document.getElementById("btn-open-gate");
     if (btnOpenGate) {
       btnOpenGate.addEventListener("click", () => {
@@ -948,13 +1081,10 @@
             if (fabMusic) fabMusic.classList.add("playing", "is-active");
           }, 420);
         }
-        if (sakuraEngine) {
-          sakuraEngine.triggerGateGust();
-        }
+        if (sakuraEngine) sakuraEngine.triggerGateGust();
       });
     }
 
-    // Music Toggle FAB
     const fabMusic = document.getElementById("fab-music");
     if (fabMusic) {
       fabMusic.addEventListener("click", () => {
@@ -966,7 +1096,6 @@
       });
     }
 
-    // Autoplay Story Mode FAB
     const fabAuto = document.getElementById("fab-autoplay");
     if (fabAuto) {
       fabAuto.addEventListener("click", () => {
@@ -989,7 +1118,6 @@
       );
     });
 
-    // QR Check-in Pass Modal
     ["fab-qr", "gate-mini-qr", "btn-show-qr-after-rsvp"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("click", () => openModal("modal-qr"));
@@ -998,7 +1126,6 @@
     const btnDlQr = document.getElementById("btn-download-qr-png");
     if (btnDlQr) btnDlQr.addEventListener("click", downloadCheckInPng);
 
-    // Close Modals
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
     });
@@ -1008,7 +1135,6 @@
       });
     });
 
-    // Gallery Controls, Swipe & Lightbox
     const gPrev = document.getElementById("gallery-prev");
     const gNext = document.getElementById("gallery-next");
     const gImg = document.getElementById("gallery-active-img");
@@ -1027,24 +1153,13 @@
     const gStage = document.getElementById("gallery-stage");
     if (gStage) {
       let touchStartX = 0;
-      gStage.addEventListener(
-        "touchstart",
-        (e) => {
-          touchStartX = e.changedTouches[0].screenX;
-        },
-        { passive: true }
-      );
-      gStage.addEventListener(
-        "touchend",
-        (e) => {
-          const dx = e.changedTouches[0].screenX - touchStartX;
-          if (Math.abs(dx) > 42) stepGallery(dx < 0 ? 1 : -1);
-        },
-        { passive: true }
-      );
+      gStage.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      gStage.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 42) stepGallery(dx < 0 ? 1 : -1);
+      }, { passive: true });
     }
 
-    // Gift Tabs (Bank & Physical Gift)
     document.querySelectorAll("[data-gift-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.getAttribute("data-gift-tab");
@@ -1056,7 +1171,6 @@
       });
     });
 
-    // Copy Venue & Physical Gift Address + .ics download
     const btnCopyVenue = document.getElementById("btn-copy-venue-addr");
     if (btnCopyVenue) {
       btnCopyVenue.addEventListener("click", () => {
@@ -1074,7 +1188,6 @@
     const btnIcs = document.getElementById("btn-ics-cal");
     if (btnIcs) btnIcs.addEventListener("click", downloadIcsReminder);
 
-    // RSVP Radio Choices & Submission
     document.querySelectorAll("#rsvp-status-choices .rsvp-radio-card").forEach((card) => {
       card.addEventListener("click", () => {
         document.querySelectorAll("#rsvp-status-choices .rsvp-radio-card").forEach((c) => c.classList.remove("selected"));
@@ -1094,9 +1207,8 @@
         if (!name) return;
 
         state.guestName = name;
-        const rsvpData = { name, status, pax, session, savedAt: new Date().toISOString() };
         try {
-          localStorage.setItem(RSVP_KEY, JSON.stringify(rsvpData));
+          localStorage.setItem(RSVP_KEY, JSON.stringify({ name, status, pax, session, savedAt: new Date().toISOString() }));
         } catch (_) {}
 
         renderInvitation();
@@ -1112,7 +1224,6 @@
       });
     }
 
-    // Wishes Mood Pills & Form Submit
     document.querySelectorAll("#wish-mood-pills .mood-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         document.querySelectorAll("#wish-mood-pills .mood-pill").forEach((p) => p.classList.remove("active"));
@@ -1148,7 +1259,6 @@
       });
     }
 
-    // Live Sync when owner saves changes in admin.html
     if (window.BroadcastChannel) {
       const bc = new BroadcastChannel("haru_sakura_sync");
       bc.onmessage = async () => {
@@ -1158,7 +1268,6 @@
       };
     }
 
-    // Scroll Reveal & Bottom Glass Dock Scrollspy
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -1189,13 +1298,13 @@
   }
 
   async function init() {
-    await loadPersistentConfig();
     parseGuestParams();
     loadGuestWishes();
-
+    // Render immediately with default config so zero blank flash, then re-render with live cloud/URL config
+    renderInvitation();
+    await loadPersistentConfig();
     sakuraEngine = new window.SakuraBreezeEngine("sakura-canvas");
     audioEngine = new window.HaruSpringAudioEngine(state.config.meta.customAudioUrl);
-
     renderInvitation();
     bindUIEvents();
   }

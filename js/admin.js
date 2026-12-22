@@ -1,6 +1,10 @@
 /**
  * HARU NO SAKURA (春の桜) — Dedicated Owner Studio Controller (admin.html)
- * Completely separated from guest invitation (index.html)
+ * Features:
+ * - 8 HD Photo Upload Slots (Zero QRIS)
+ * - Auto-Sync Couple Names Across All Sections (including Wishes, Hashtag, Turut Mengundang, Bank Holders & Gift)
+ * - Instant Mobile URL Payload Encoder (?w=...) so generated WhatsApp links immediately display inputted data on ANY mobile phone!
+ * - 1-Click Direct Cloud Publish to GitHub Repo (uploads photos to assets/uploads/ + updates data/wedding-live.json)
  */
 
 (function () {
@@ -11,8 +15,11 @@
   const CONFIG_KEY = "customWeddingConfig_v1";
   const GUEST_WISHES_KEY = "haruSakuraGuestWishes_v2";
   const LIKED_WISHES_KEY = "haruSakuraLikedWishes_v2";
+  const GH_TOKEN_STORAGE_KEY = "haruSakuraOwnerGhPat_v1";
+  const GH_REPO_STORAGE_KEY = "haruSakuraOwnerGhRepo_v1";
 
-  const INDO_DAYS = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const INDO_DAYS = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Sabtu"];
+  INDO_DAYS.splice(5, 0, "Jumat");
   const INDO_MONTHS = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
@@ -22,8 +29,10 @@
 
   let state = {
     config: clone(window.DEFAULT_WEDDING_CONFIG),
+    cloudBaseline: clone(window.DEFAULT_WEDDING_CONFIG),
     customFlags: {},
-    activePhotoSlotId: null
+    activePhotoSlotId: null,
+    isCloudSynced: false
   };
 
   const syncChannel = window.BroadcastChannel ? new BroadcastChannel("haru_sakura_sync") : null;
@@ -34,10 +43,88 @@
         syncChannel.postMessage({ type: "updated", ts: Date.now() });
       } catch (_) {}
     }
+    updateTopPreviewHref();
   }
 
   /* =======================================================================
-     1. INDEXED-DB STORAGE
+     1. COMPACT MOBILE URL ENCODER (?w=... for Instant Cross-Device Sync!)
+     ======================================================================= */
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function buildCompactDiffPatch() {
+    const cfg = state.config;
+    const base = state.cloudBaseline || window.DEFAULT_WEDDING_CONFIG;
+    const p = {};
+
+    if (cfg.couple.groom.shortName !== base.couple.groom.shortName) p.gs = cfg.couple.groom.shortName;
+    if (cfg.couple.groom.fullName !== base.couple.groom.fullName) p.gf = cfg.couple.groom.fullName;
+    if (cfg.couple.groom.childOrder !== base.couple.groom.childOrder) p.go = cfg.couple.groom.childOrder;
+    if (cfg.couple.groom.fatherName !== base.couple.groom.fatherName) p.gfa = cfg.couple.groom.fatherName;
+    if (cfg.couple.groom.motherName !== base.couple.groom.motherName) p.gmo = cfg.couple.groom.motherName;
+    if (cfg.couple.groom.bio !== base.couple.groom.bio) p.gb = cfg.couple.groom.bio;
+    if (cfg.couple.groom.instagram !== base.couple.groom.instagram) p.gi = cfg.couple.groom.instagram;
+
+    if (cfg.couple.bride.shortName !== base.couple.bride.shortName) p.bs = cfg.couple.bride.shortName;
+    if (cfg.couple.bride.fullName !== base.couple.bride.fullName) p.bf = cfg.couple.bride.fullName;
+    if (cfg.couple.bride.childOrder !== base.couple.bride.childOrder) p.bo = cfg.couple.bride.childOrder;
+    if (cfg.couple.bride.fatherName !== base.couple.bride.fatherName) p.bfa = cfg.couple.bride.fatherName;
+    if (cfg.couple.bride.motherName !== base.couple.bride.motherName) p.bmo = cfg.couple.bride.motherName;
+    if (cfg.couple.bride.bio !== base.couple.bride.bio) p.bb = cfg.couple.bride.bio;
+    if (cfg.couple.bride.instagram !== base.couple.bride.instagram) p.bi = cfg.couple.bride.instagram;
+
+    if (cfg.weddingDateISO !== base.weddingDateISO) {
+      p.iso = cfg.weddingDateISO;
+      p.dd = cfg.displayDate;
+    } else if (cfg.displayDate.hijriDate !== base.displayDate.hijriDate) {
+      p.dd = cfg.displayDate;
+    }
+
+    if (cfg.meta.hashtag !== base.meta.hashtag) p.ht = cfg.meta.hashtag;
+    if (cfg.meta.customAudioUrl !== base.meta.customAudioUrl) p.au = cfg.meta.customAudioUrl;
+
+    if (JSON.stringify(cfg.events) !== JSON.stringify(base.events)) p.ev = cfg.events;
+    if (JSON.stringify(cfg.turutMengundang) !== JSON.stringify(base.turutMengundang)) p.tm = cfg.turutMengundang;
+    if (cfg.showStarterWishes !== base.showStarterWishes) p.sw = cfg.showStarterWishes;
+    if (JSON.stringify(cfg.gifts.accounts) !== JSON.stringify(base.gifts.accounts)) p.ac = cfg.gifts.accounts;
+    if (JSON.stringify(cfg.gifts.physicalAddress) !== JSON.stringify(base.gifts.physicalAddress)) p.pa = cfg.gifts.physicalAddress;
+    if (JSON.stringify(cfg.liveStream) !== JSON.stringify(base.liveStream)) p.ls = cfg.liveStream;
+
+    return Object.keys(p).length ? p : null;
+  }
+
+  async function encodeSharePayloadToken() {
+    if (state.isCloudSynced) return "";
+    const patch = buildCompactDiffPatch();
+    if (!patch) return "";
+    const jsonStr = JSON.stringify(patch);
+    const rawBytes = new TextEncoder().encode(jsonStr);
+
+    if (typeof CompressionStream !== "undefined") {
+      try {
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        writer.write(rawBytes);
+        writer.close();
+        const buf = await new Response(cs.readable).arrayBuffer();
+        return "z." + bytesToBase64Url(new Uint8Array(buf));
+      } catch (_) {}
+    }
+    return "u." + bytesToBase64Url(rawBytes);
+  }
+
+  async function updateTopPreviewHref() {
+    const previewLink = document.querySelector(".btn-preview-live");
+    if (!previewLink) return;
+    const token = await encodeSharePayloadToken();
+    previewLink.href = token ? `index.html?w=${encodeURIComponent(token)}` : "index.html";
+  }
+
+  /* =======================================================================
+     2. INDEXED-DB & LIVE CLOUD BASELINE LOADER
      ======================================================================= */
   function openDB() {
     return new Promise((resolve) => {
@@ -58,7 +145,7 @@
   }
 
   async function savePersistentConfig() {
-    // Strip any legacy QRIS fields before saving
+    state.isCloudSynced = false;
     delete state.config.gifts.qrisTitle;
     delete state.config.gifts.qrisPayload;
     delete state.config.gifts.customQrisImage;
@@ -89,6 +176,22 @@
 
   async function loadPersistentConfig() {
     const def = clone(window.DEFAULT_WEDDING_CONFIG);
+    let cloudTime = 0;
+
+    // Fetch current cloud wedding-live.json baseline first
+    try {
+      const res = await fetch(`data/wedding-live.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.config) {
+          state.cloudBaseline = Object.assign(clone(def), data.config);
+          state.config = clone(state.cloudBaseline);
+          cloudTime = data.updatedAt ? new Date(data.updatedAt).getTime() || 1 : 1;
+        }
+      }
+    } catch (_) {}
+
+    // Overlay newer local edits if any
     try {
       const db = await openDB();
       if (db) {
@@ -98,24 +201,12 @@
           req.onsuccess = () => res(req.result || null);
           req.onerror = () => res(null);
         });
-        if (saved && saved.config) {
+        if (saved && saved.config && Number(saved.updatedAt || 0) >= cloudTime) {
           state.config = Object.assign(clone(def), saved.config);
           state.config.initialWishes = clone(def.initialWishes);
           state.customFlags = saved.customFlags || {};
           delete state.customFlags.qris;
           return;
-        }
-      }
-    } catch (_) {}
-    try {
-      const raw = localStorage.getItem(CONFIG_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.config) {
-          state.config = Object.assign(clone(def), parsed.config);
-          state.config.initialWishes = clone(def.initialWishes);
-          state.customFlags = parsed.customFlags || {};
-          delete state.customFlags.qris;
         }
       }
     } catch (_) {}
@@ -140,7 +231,7 @@
   }
 
   /* =======================================================================
-     2. TOAST & HELPERS
+     3. TOAST & HELPERS
      ======================================================================= */
   let toastTimeout = null;
   function showToast(msg) {
@@ -149,7 +240,7 @@
     el.textContent = msg;
     el.classList.add("show");
     if (toastTimeout) clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.classList.remove("show"), 2600);
+    toastTimeout = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
   async function copyText(text, label = "Teks") {
@@ -176,7 +267,7 @@
   }
 
   /* =======================================================================
-     3. 8 PHOTO UPLOAD SLOTS (NO QRIS)
+     4. 8 PHOTO UPLOAD SLOTS
      ======================================================================= */
   function getPhotoSlotsSpec() {
     const cfg = state.config;
@@ -376,7 +467,7 @@
   }
 
   /* =======================================================================
-     4. POPULATE FORMS & AUTO-SYNC ALL NAMES ON SAVE
+     5. FORMS POPULATE & DIRECT GITHUB CLOUD PUBLISHER
      ======================================================================= */
   function getGuestInvitationBaseUrl() {
     let raw = window.location.href.split("?")[0].split("#")[0];
@@ -452,10 +543,117 @@
     setVal("inp-gift-addr", cfg.gifts.physicalAddress?.address);
 
     setVal("wa-base-url", getGuestInvitationBaseUrl());
+
+    try {
+      const savedPat = localStorage.getItem(GH_TOKEN_STORAGE_KEY);
+      const savedRepo = localStorage.getItem(GH_REPO_STORAGE_KEY);
+      if (savedPat) setVal("gh-pat-token", savedPat);
+      if (savedRepo) setVal("gh-repo-slug", savedRepo);
+    } catch (_) {}
+
+    updateTopPreviewHref();
+  }
+
+  async function ghPutFile(repoSlug, token, path, base64Content, message) {
+    const apiUrl = `https://api.github.com/repos/${repoSlug}/contents/${path}`;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    };
+
+    let existingSha = null;
+    const getRes = await fetch(apiUrl, { headers, cache: "no-store" });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      existingSha = existing.sha;
+    }
+
+    const body = { message, content: base64Content, branch: "main" };
+    if (existingSha) body.sha = existingSha;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      const errTxt = await putRes.text();
+      throw new Error(`GitHub API (${putRes.status}): ${errTxt.slice(0, 120)}`);
+    }
+    return putRes.json();
+  }
+
+  async function publishLiveToGitHubCloud() {
+    const repoSlug = (document.getElementById("gh-repo-slug")?.value || "").trim();
+    const token = (document.getElementById("gh-pat-token")?.value || "").trim();
+    if (!repoSlug || !token) {
+      showToast("Masukkan GitHub Token terlebih dahulu untuk Publish Cloud 🔑");
+      return;
+    }
+
+    try {
+      localStorage.setItem(GH_TOKEN_STORAGE_KEY, token);
+      localStorage.setItem(GH_REPO_STORAGE_KEY, repoSlug);
+    } catch (_) {}
+
+    const btn = document.getElementById("btn-publish-github-cloud");
+    if (btn) btn.disabled = true;
+
+    try {
+      showToast("Mengunggah foto & data ke server GitHub... ☁️");
+      const publishCfg = clone(state.config);
+      const ts = Date.now();
+
+      // Upload any Base64 custom photos as clean .jpg assets in assets/uploads/
+      const uploadIfDataUrl = async (src, name) => {
+        if (!src || !src.startsWith("data:image/")) return src;
+        const b64 = src.split(",")[1];
+        const relPath = `assets/uploads/${name}-${ts}.jpg`;
+        await ghPutFile(repoSlug, token, relPath, b64, `chore: upload wedding photo ${name}`);
+        return relPath;
+      };
+
+      publishCfg.couple.heroPhoto = await uploadIfDataUrl(publishCfg.couple.heroPhoto, "hero");
+      publishCfg.couple.groom.photo = await uploadIfDataUrl(publishCfg.couple.groom.photo, "groom");
+      publishCfg.couple.bride.photo = await uploadIfDataUrl(publishCfg.couple.bride.photo, "bride");
+      for (let i = 0; i < publishCfg.gallery.length; i++) {
+        publishCfg.gallery[i].src = await uploadIfDataUrl(publishCfg.gallery[i].src, `gallery-${i + 1}`);
+      }
+
+      const livePayload = {
+        version: 2,
+        updatedAt: new Date().toISOString(),
+        config: publishCfg
+      };
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(livePayload, null, 2));
+      let bin = "";
+      for (let i = 0; i < jsonBytes.length; i++) bin += String.fromCharCode(jsonBytes[i]);
+      const jsonB64 = btoa(bin);
+
+      await ghPutFile(
+        repoSlug,
+        token,
+        "data/wedding-live.json",
+        jsonB64,
+        `feat: update live wedding data (${publishCfg.couple.nicknameGroom} & ${publishCfg.couple.nicknameBride})`
+      );
+
+      state.config = publishCfg;
+      state.cloudBaseline = clone(publishCfg);
+      await savePersistentConfig();
+      state.isCloudSynced = true;
+      await updateTopPreviewHref();
+      showToast("Berhasil Live! Semua HP kini menampilkan foto & data terbaru 🌸");
+    } catch (err) {
+      showToast(`Gagal Publish: ${err.message}`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   /* =======================================================================
-     5. PORTABLE CLEAN `index.html` EXPORTER (100% GUEST INVITATION ONLY!)
+     6. CLEAN STANDALONE `index.html` EXPORTER & WHATSAPP LINK GENERATOR
      ======================================================================= */
   async function imageUrlToDataUrl(url) {
     if (!url || url.startsWith("data:")) return url;
@@ -512,12 +710,8 @@
     const pairTitle = `${portableCfg.couple.nicknameGroom} & ${portableCfg.couple.nicknameBride}`;
     doc.title = `The Wedding of ${pairTitle} — Haru no Sakura • 春の桜`;
 
-    doc.querySelectorAll('img[src*="sakura-branches"]').forEach((img) => {
-      img.setAttribute("src", branchesDataUrl);
-    });
-    doc.querySelectorAll('img[src*="hero-couple"]').forEach((img) => {
-      img.setAttribute("src", portableCfg.couple.heroPhoto);
-    });
+    doc.querySelectorAll('img[src*="sakura-branches"]').forEach((img) => img.setAttribute("src", branchesDataUrl));
+    doc.querySelectorAll('img[src*="hero-couple"]').forEach((img) => img.setAttribute("src", portableCfg.couple.heroPhoto));
 
     doc.querySelectorAll('link[href*="css/styles.css"]').forEach((lnk) => lnk.remove());
     const styleEl = doc.createElement("style");
@@ -549,10 +743,7 @@
     showToast("File index.html undangan bersih siap di-hosting! 🌸");
   }
 
-  /* =======================================================================
-     6. WHATSAPP GUEST INVITATION GENERATOR
-     ======================================================================= */
-  function generateWhatsAppLinks() {
+  async function generateWhatsAppLinks() {
     const baseInput = document.getElementById("wa-base-url");
     const listInput = document.getElementById("wa-guest-list-input");
     const outWrap = document.getElementById("wa-generated-list");
@@ -571,6 +762,9 @@
       return;
     }
 
+    // Automatically attach compact ?w=... payload if user edited info that hasn't been cloud-published yet!
+    const shareToken = await encodeSharePayloadToken();
+
     const cfg = state.config;
     const pair = `${cfg.couple.nicknameGroom} & ${cfg.couple.nicknameBride}`;
     const dd = cfg.displayDate;
@@ -578,7 +772,10 @@
     outWrap.innerHTML = names
       .map((guest) => {
         const sep = baseUrl.includes("?") ? "&" : "?";
-        const guestUrl = `${baseUrl}${sep}to=${encodeURIComponent(guest)}`;
+        let guestUrl = `${baseUrl}${sep}to=${encodeURIComponent(guest)}`;
+        if (shareToken) {
+          guestUrl += `&w=${encodeURIComponent(shareToken)}`;
+        }
         const waText =
           `Assalamu’alaikum Warahmatullahi Wabarakatuh 🌸\n\n` +
           `Kepada Yth. *${guest}*,\n` +
@@ -604,20 +801,19 @@
       .join("");
 
     outWrap.querySelectorAll("[data-copy-link]").forEach((b) => {
-      b.addEventListener("click", () => copyText(b.getAttribute("data-copy-link"), "Link tamu"));
+      b.addEventListener("click", () => copyText(b.getAttribute("data-copy-link"), "Link tamu mobile"));
     });
     outWrap.querySelectorAll("[data-copy-msg]").forEach((b) => {
       b.addEventListener("click", () => copyText(b.getAttribute("data-copy-msg"), "Pesan undangan WA"));
     });
 
-    showToast(`${names.length} link undangan tamu siap dikirim! 💌`);
+    showToast(`${names.length} link undangan siap dibuka di semua HP! 💌`);
   }
 
   /* =======================================================================
      7. BIND EVENTS
      ======================================================================= */
   function bindEvents() {
-    // Tab switching
     document.querySelectorAll("[data-studio-tab]").forEach((tabBtn) => {
       tabBtn.addEventListener("click", () => {
         const target = tabBtn.getAttribute("data-studio-tab");
@@ -629,7 +825,6 @@
       });
     });
 
-    // Photo File Upload
     const fileInput = document.getElementById("studio-hidden-file");
     if (fileInput) {
       fileInput.addEventListener("change", async () => {
@@ -651,7 +846,6 @@
       });
     }
 
-    // Save Info Form (with Smart Full Name Sync across Hashtag, Turut Mengundang, Bank Holders & Gift Recipient!)
     const infoForm = document.getElementById("studio-info-form");
     if (infoForm) {
       infoForm.addEventListener("submit", async (e) => {
@@ -695,38 +889,25 @@
         cfg.couple.bride.bio = val("inp-bride-bio");
         cfg.couple.bride.instagram = val("inp-bride-ig");
 
-        // Auto-sync Hashtag if empty or still referencing old names
         const rawHash = val("inp-hashtag");
-        const prevAutoHash1 = `#${prevGShort.replace(/\W/g, "")}${prevBShort.replace(/\W/g, "")}HaruNoSakura`;
-        const prevAutoHash2 = `#TheWeddingOf${prevGShort.replace(/\W/g, "")}${prevBShort.replace(/\W/g, "")}`;
-        if (!rawHash || rawHash === "#RizkyAuliaHaruNoSakura" || rawHash === prevAutoHash1 || rawHash === prevAutoHash2) {
+        const prevAuto1 = `#${prevGShort.replace(/\W/g, "")}${prevBShort.replace(/\W/g, "")}HaruNoSakura`;
+        const prevAuto2 = `#TheWeddingOf${prevGShort.replace(/\W/g, "")}${prevBShort.replace(/\W/g, "")}`;
+        if (!rawHash || rawHash === "#RizkyAuliaHaruNoSakura" || rawHash === prevAuto1 || rawHash === prevAuto2) {
           cfg.meta.hashtag = `#TheWeddingOf${newGShort.replace(/\W/g, "")}${newBShort.replace(/\W/g, "")}`;
         } else {
           cfg.meta.hashtag = rawHash;
         }
 
-        // Auto-sync Bank Holders & Physical Gift Recipient if still referencing previous couple names
-        if (cfg.gifts.accounts[0] && (cfg.gifts.accounts[0].holder === prevGFull || cfg.gifts.accounts[0].holder === "Muhammad Rizky Pratama")) {
+        if (cfg.gifts.accounts[0] && (cfg.gifts.accounts[0].holder === prevGFull || cfg.gifts.accounts[0].holder === "Cito Pratama" || cfg.gifts.accounts[0].holder === "Muhammad Rizky Pratama")) {
           cfg.gifts.accounts[0].holder = newGFull;
         }
-        if (
-          cfg.gifts.accounts[1] &&
-          (cfg.gifts.accounts[1].holder === prevBFull ||
-            cfg.gifts.accounts[1].holder === "Aulia Zahra Maharani" ||
-            cfg.gifts.accounts[1].holder === "dr. Aulia Zahra Maharani")
-        ) {
+        if (cfg.gifts.accounts[1] && (cfg.gifts.accounts[1].holder === prevBFull || cfg.gifts.accounts[1].holder === "Waguri Maharani" || cfg.gifts.accounts[1].holder === "dr. Aulia Zahra Maharani")) {
           cfg.gifts.accounts[1].holder = newBFull;
         }
-        if (
-          cfg.gifts.physicalAddress &&
-          (cfg.gifts.physicalAddress.recipient === `${prevGShort} & ${prevBShort}` ||
-            cfg.gifts.physicalAddress.recipient === "Rizky & Aulia" ||
-            cfg.gifts.physicalAddress.recipient === "Rizky Pratama & Aulia Zahra")
-        ) {
+        if (cfg.gifts.physicalAddress && (cfg.gifts.physicalAddress.recipient === `${prevGShort} & ${prevBShort}` || cfg.gifts.physicalAddress.recipient === "Cito & Waguri" || cfg.gifts.physicalAddress.recipient === "Rizky & Aulia")) {
           cfg.gifts.physicalAddress.recipient = `${newGShort} & ${newBShort}`;
         }
 
-        // Date & Countdown
         const isoRaw = val("inp-wedding-iso");
         if (isoRaw) {
           const dt = new Date(isoRaw);
@@ -740,7 +921,6 @@
         }
         cfg.displayDate.hijriDate = val("inp-hijri");
 
-        // Events
         if (cfg.events[0]) {
           cfg.events[0].dayDate = val("inp-akad-date") || cfg.events[0].dayDate;
           cfg.events[0].time = val("inp-akad-time") || cfg.events[0].time;
@@ -756,7 +936,6 @@
           cfg.events[1].mapsUrl = val("inp-resepsi-maps") || cfg.events[1].mapsUrl;
         }
 
-        // Turut Mengundang (auto-update parent lines if untouched)
         let turutLines = val("inp-turut-list")
           .split(/\r?\n/)
           .map((s) => s.trim())
@@ -783,11 +962,10 @@
 
         await savePersistentConfig();
         populateForms();
-        showToast("Semua informasi berhasil disimpan & disinkronkan! 🌸");
+        showToast("Disimpan! Buat link di tab Export & Link WA untuk langsung buka di HP 🌸");
       });
     }
 
-    // Save Gift Form
     const giftForm = document.getElementById("studio-gift-form");
     if (giftForm) {
       giftForm.addEventListener("submit", async (e) => {
@@ -816,7 +994,9 @@
       });
     }
 
-    // Export Clean index.html & JSON Backup
+    const btnPublishGh = document.getElementById("btn-publish-github-cloud");
+    if (btnPublishGh) btnPublishGh.addEventListener("click", publishLiveToGitHubCloud);
+
     const btnExportHtml = document.getElementById("btn-export-standalone-html");
     if (btnExportHtml) btnExportHtml.addEventListener("click", exportCleanGuestIndexHtml);
 

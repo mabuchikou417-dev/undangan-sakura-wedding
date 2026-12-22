@@ -1,37 +1,36 @@
 /**
  * HARU NO SAKURA — Konfigurasi Undangan Pernikahan Digital
- * Untuk mengatur foto & seluruh informasi penting melalui antarmuka visual,
- * buka halaman terpisah: admin.html
+ * Mendukung pemuatan data live lintas perangkat (data/wedding-live.json & parameter link terkompresi ?w=...)
  */
 window.DEFAULT_WEDDING_CONFIG = {
   meta: {
     themeName: "Haru no Sakura • 春の桜",
     seasonTag: "Musim Semi Kebahagiaan • Spring Blossom Edition",
-    hashtag: "#RizkyAuliaHaruNoSakura",
-    customAudioUrl: "" // Kosongkan untuk memakai Built-in Japanese Spring Piano & Koto Synthesizer, atau isi URL .mp3
+    hashtag: "#TheWeddingOfCitoWaguri",
+    customAudioUrl: ""
   },
 
   couple: {
-    nicknameGroom: "Rizky",
-    nicknameBride: "Aulia",
+    nicknameGroom: "Cito",
+    nicknameBride: "Waguri",
     groom: {
-      fullName: "Muhammad Rizky Pratama, S.T.",
-      shortName: "Rizky",
+      fullName: "Cito Pratama",
+      shortName: "Cito",
       childOrder: "Putra Pertama",
       fatherName: "Bapak H. Hendra Wijaya",
       motherName: "Ibu Hj. Ratna Kusumawati",
-      instagram: "@rizkypratama",
+      instagram: "@cito",
       instagramUrl: "https://instagram.com",
       photo: "assets/images/groom-portrait.jpg",
       bio: "Tenang seperti angin pagi musim semi, teguh dalam doa dan ikhtiar."
     },
     bride: {
-      fullName: "dr. Aulia Zahra Maharani",
-      shortName: "Aulia",
+      fullName: "Waguri Maharani",
+      shortName: "Waguri",
       childOrder: "Putri Kedua",
       fatherName: "Bapak Drs. H. Ahmad Fauzi",
       motherName: "Ibu Hj. Siti Nurhaliza",
-      instagram: "@auliazahra",
+      instagram: "@waguri",
       instagramUrl: "https://instagram.com",
       photo: "assets/images/bride-portrait.jpg",
       bio: "Lembut bagai kelopak sakura yang mekar membawa keteduhan dan syukur."
@@ -145,19 +144,19 @@ window.DEFAULT_WEDDING_CONFIG = {
         bank: "BCA",
         tier: "Sakura Rose Card",
         number: "4371920488",
-        holder: "Muhammad Rizky Pratama",
+        holder: "Cito Pratama",
         accent: "linear-gradient(135deg, #f8bbd0 0%, #e47399 55%, #b84b72 100%)"
       },
       {
         bank: "BSI (Bank Syariah Indonesia)",
         tier: "Champagne Washi Card",
         number: "7219048821",
-        holder: "dr. Aulia Zahra Maharani",
+        holder: "Waguri Maharani",
         accent: "linear-gradient(135deg, #f3e1c3 0%, #d4a668 55%, #9e7138 100%)"
       }
     ],
     physicalAddress: {
-      recipient: "Rizky & Aulia",
+      recipient: "Cito & Waguri",
       phone: "0812-3456-7890",
       address: "Komplek Taman Sakura Residence Blok B-12, Kec. Buahbatu, Kota Bandung, Jawa Barat 40286"
     }

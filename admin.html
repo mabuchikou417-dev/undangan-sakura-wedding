@@ -401,9 +401,9 @@
 
       <!-- WhatsApp Guest Invitation Generator -->
       <div class="studio-section-box">
-        <div class="studio-section-title">💌 Generator Link Nama Tamu WhatsApp</div>
+        <div class="studio-section-title">💌 Generator Link Nama Tamu WhatsApp (Otomatis Sinkron ke Semua HP!)</div>
         <p class="studio-help-text">
-          Masukkan daftar nama tamu (1 baris 1 nama). Link otomatis mengarah ke halaman undangan bersih (`index.html?to=Nama+Tamu`).
+          Setiap link yang dibuat di bawah ini <strong>otomatis membawa seluruh nama mempelai, tanggal, lokasi &amp; rekening yang Anda input</strong>, sehingga saat dibuka di HP siapa pun langsung berubah sesuai inputan Anda!
         </p>
         <div class="form-group">
           <label class="form-label" for="wa-base-url">URL Halaman Undangan Tamu</label>
@@ -411,13 +411,35 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="wa-guest-list-input">Daftar Nama Tamu (1 baris 1 tamu)</label>
-          <textarea id="wa-guest-list-input" rows="3" class="form-textarea" placeholder="Bpk. H. Budi Santoso & Keluarga&#10;dr. Nadia Rahma&#10;Sahabat Alumni"></textarea>
+          <textarea id="wa-guest-list-input" rows="3" class="form-textarea" placeholder="Abubakar Kaharuddin&#10;Bpk. H. Budi Santoso & Keluarga&#10;dr. Nadia Rahma"></textarea>
         </div>
         <button type="button" id="btn-generate-wa-links" class="btn-primary-sakura" style="width: 100%;">
           <span>✨</span>
-          <span>Buat Link Undangan &amp; Pesan WhatsApp</span>
+          <span>Buat Link Undangan Mobile &amp; Pesan WhatsApp</span>
         </button>
         <div id="wa-generated-list" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Direct GitHub Cloud Publish (For 8 Uploaded Photos + Short Bare URL) -->
+      <div class="studio-section-box" style="border-color: var(--sakura-main);">
+        <div class="studio-section-title">☁️ Publish Permanen Foto &amp; Data ke Server GitHub (Opsional)</div>
+        <p class="studio-help-text">
+          Agar <strong>foto-foto hasil upload</strong> dan nama baru juga tampil permanen pada link pendek (tanpa parameter tambahan) di semua HP, masukkan <em>GitHub Personal Access Token</em> Anda satu kali (hanya disimpan aman di browser Anda) lalu klik Publish:
+        </p>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="gh-repo-slug">Repository GitHub</label>
+            <input type="text" id="gh-repo-slug" class="form-input" value="mabuchikou417-dev/undangan-sakura-wedding" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gh-pat-token">GitHub Token (`repo`)</label>
+            <input type="password" id="gh-pat-token" class="form-input" placeholder="ghp_... / github_pat_..." />
+          </div>
+        </div>
+        <button type="button" id="btn-publish-github-cloud" class="btn-open-invitation">
+          <span>🚀</span>
+          <span>Publish Foto &amp; Data Live ke Semua HP</span>
+        </button>
       </div>
 
       <div style="text-align: center; margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
@@ -431,7 +453,7 @@
     </section>
   </main>
 
-  <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/config.js?v=2.2"></script>
+  <script src="js/admin.js?v=2.2"></script>
 </body>
 </html>
